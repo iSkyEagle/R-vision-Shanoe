@@ -5,8 +5,9 @@ qui servent à vérifier que le garde-fou TypeScript juge exactement comme `banc
 
 - `cours.md`, `sorties/` : copiés tels quels depuis le banc.
 - `attendu.json` : mesures de `evaluer.py` pour les 24 questions des sorties (Mistral 7B et Qwen 2.5 7B).
-- `cas-limites.json` : 41 cas fabriqués exprès (apostrophes, espaces insécables, nombres en lettres,
-  emoji, positions mal typées, JSON abîmé…) et le verdict de `evaluer.py` pour chacun.
+- `cas-limites.json` : 48 cas fabriqués exprès (apostrophes, espaces insécables, nombres en lettres,
+  emoji, positions mal typées ou écrites « 1.0 », NaN, citation qui n'est pas du texte, JSON abîmé…)
+  et le verdict de `evaluer.py` pour chacun.
 
 Pour les refaire après un changement du banc, depuis ce dossier :
 
@@ -14,6 +15,3 @@ Pour les refaire après un changement du banc, depuis ce dossier :
 python calculer_attendu.py CHEMIN/portfolio/banc attendu.json
 python cas_limites.py CHEMIN/portfolio/banc cas-limites.json
 ```
-
-Écart connu : un modèle qui écrirait la position de la bonne réponse sous la forme `2.0`
-est refusé par Python et accepté ici, car `JSON.parse` lit `2.0` comme l'entier 2.

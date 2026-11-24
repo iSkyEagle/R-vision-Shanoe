@@ -142,7 +142,7 @@ export function extraireQuestions(brut: string | null | undefined): { questions:
 
 /**
  * Un énoncé, quatre propositions non vides et distinctes, une position entière de 0 à 3.
- * Seule différence avec Python : JSON.parse lit « 2.0 » comme l'entier 2, que Python refuse.
+ * « 2.0 » vaut 2 : JSON.parse le lit ainsi, et le banc Python a été aligné sur cette lecture.
  */
 export function formatValide(q: QuestionBrute): q is QuestionBrute & QuestionModele {
   const { question: enonce, choix, bonne_reponse: bonne } = q;

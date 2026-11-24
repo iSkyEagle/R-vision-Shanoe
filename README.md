@@ -26,7 +26,7 @@ le site construit est publié sur GitHub Pages (réglage du dépôt : Settings �
 - `src/garde-fou/` : les contrôles appliqués à chaque question générée par un modèle avant de la montrer
   (format, citation présente mot pour mot dans le cours, bonne réponse appuyée par la citation,
   pas d'indice de longueur, pas de doublon). Portage des contrôles du banc d'évaluation du portfolio,
-  vérifié sur ses vraies sorties et sur 41 cas limites.
+  vérifié sur ses vraies sorties et sur 48 cas limites.
 - `sources/module15_data.js` : une version plus complète du module 15, jamais branchée.
   L'application affiche la version de `src/data/module15.ts`.
 

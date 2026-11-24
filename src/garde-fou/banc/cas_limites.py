@@ -57,6 +57,13 @@ cas = [
     ("objet sans questions", P1, '{"items": []}'),
     ("questions qui n'est pas une liste", P1, '{"questions": {"a": 1}}'),
     ("accolades dans le texte autour", P1, "Voici {un exemple} : " + brut(q())),
+    ("position écrite 1.0", P1, brut(q()).replace('"bonne_reponse": 1', '"bonne_reponse": 1.0')),
+    ("position écrite 1.5", P1, brut(q()).replace('"bonne_reponse": 1', '"bonne_reponse": 1.5')),
+    ("position écrite 1e0", P1, brut(q()).replace('"bonne_reponse": 1', '"bonne_reponse": 1e0')),
+    ("position NaN", P1, brut(q()).replace('"bonne_reponse": 1', '"bonne_reponse": NaN')),
+    ("position Infinity", P1, brut(q()).replace('"bonne_reponse": 1', '"bonne_reponse": Infinity')),
+    ("citation nombre dans une question valide", P1, brut(q(citation=42))),
+    ("citation liste dans une question valide", P1, brut(q(citation=["La grille compte huit critères principaux"]))),
 ]
 
 resultats = []
