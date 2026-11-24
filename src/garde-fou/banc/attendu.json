@@ -1,0 +1,355 @@
+{
+ "source": "banc/evaluer.py du dépôt portfolio, appliqué à banc/sorties et banc/cours.md",
+ "modeles": [
+  {
+   "nom": "mistral:latest",
+   "echecs": [],
+   "tous_controles": 5,
+   "questions_obtenues": 12
+  },
+  {
+   "nom": "qwen2.5:7b",
+   "echecs": [],
+   "tous_controles": 10,
+   "questions_obtenues": 12
+  }
+ ],
+ "questions": [
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p1",
+   "question": "Quels sont les auteurs du rapport technique de l'INRIA publié en 1993 sur les critères ergonomiques pour concevoir et évaluer des interfaces entre une personne et un logiciel?",
+   "bonne_reponse": 0,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p1",
+   "question": "Quel est le nombre de critères principaux proposés par Christian Bastien et Dominique Scapin dans leur rapport technique de l'INRIA?",
+   "bonne_reponse": 0,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p2",
+   "question": "Quel des quatre sous-critères du guidage concerne la réponse sans délai à chaque action de l'utilisateur ?",
+   "bonne_reponse": 2,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p2",
+   "question": "Quel des quatre sous-critères du guidage concerne les caractéristiques d'affichage qui facilitent la lecture ?",
+   "bonne_reponse": null,
+   "mesures": {
+    "format_valide": false,
+    "citation_fidele": true,
+    "reponse_appuyee": false,
+    "sans_indice_longueur": false,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p3",
+   "question": "Quel sous-criterion de la charge de travail concerne l'ensemble de l'écran ?",
+   "bonne_reponse": 3,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": false,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p3",
+   "question": "Quel est le but de réduire la charge de travail ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": false,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p4",
+   "question": "Qu'est-ce que le contrôle explicite?",
+   "bonne_reponse": null,
+   "mesures": {
+    "format_valide": false,
+    "citation_fidele": true,
+    "reponse_appuyee": false,
+    "sans_indice_longueur": false,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p4",
+   "question": "Qu'est-ce que l'adaptabilité?",
+   "bonne_reponse": null,
+   "mesures": {
+    "format_valide": false,
+    "citation_fidele": false,
+    "reponse_appuyee": false,
+    "sans_indice_longueur": false,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p5",
+   "question": "Quel des trois sous-critères de la gestion des erreurs concerne la qualité des messages d'erreur ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p5",
+   "question": "Quel des quatre choix décrit une caractéristique de la correction des erreurs ?",
+   "bonne_reponse": 2,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": false,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p6",
+   "question": "Quel critère de conception en interface utilisateur est lié au lien entre un terme ou une icône et ce qu'il désigne ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": false,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "mistral:latest",
+   "passage_id": "p6",
+   "question": "Quel critère de conception en interface utilisateur est illustré par une saisie qui suit l'ordre du formulaire papier dont l'utilisateur a l'habitude ?",
+   "bonne_reponse": 3,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p1",
+   "question": "Quand ont-ils été proposés les critères ergonomiques ?",
+   "bonne_reponse": 2,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p1",
+   "question": "Quel est le nombre total de critères élémentaires dans la grille ?",
+   "bonne_reponse": 2,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p2",
+   "question": "Quel sous-critère du guidage indique à l'utilisateur ce qu'il peut faire et où il se trouve ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p2",
+   "question": "Quel sous-critère du guidage concerne les caractéristiques d'affichage qui facilitent la lecture ?",
+   "bonne_reponse": 3,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p3",
+   "question": "Qu'est-ce que la brièveté dans le contexte de la charge de travail ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p3",
+   "question": "Quel est l'effet d'une densité informationnelle excessive sur l'utilisateur ?",
+   "bonne_reponse": 0,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": false,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p4",
+   "question": "Quel type de contrôle est basé sur l'exécution des actions demandées par l'utilisateur au moment où il les demande ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p4",
+   "question": "Quel aspect de l'adaptabilité concerne la capacité du système à offrir plusieurs façons d'atteindre un même objectif ?",
+   "bonne_reponse": 0,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p5",
+   "question": "Quel est le but de la protection contre les erreurs selon le passage ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p5",
+   "question": "Quel aspect des messages d'erreur est souligné dans le passage ?",
+   "bonne_reponse": 1,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": false,
+    "sans_doublon": true
+   },
+   "tous_controles": false
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p6",
+   "question": "Quel est le critère qui concerne l'accord entre les caractéristiques de l'utilisateur, de sa tâche et l'organisation des entrées, des sorties et du dialogue ?",
+   "bonne_reponse": 2,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  },
+  {
+   "modele": "qwen2.5:7b",
+   "passage_id": "p6",
+   "question": "Quel exemple est donné pour illustrer le critère de compatibilité ?",
+   "bonne_reponse": 2,
+   "mesures": {
+    "format_valide": true,
+    "citation_fidele": true,
+    "reponse_appuyee": true,
+    "sans_indice_longueur": true,
+    "sans_doublon": true
+   },
+   "tous_controles": true
+  }
+ ]
+}

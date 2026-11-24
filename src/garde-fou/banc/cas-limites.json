@@ -1,0 +1,594 @@
+{
+ "source": "banc/evaluer.py appliqué à des cas fabriqués à la main",
+ "cas": [
+  {
+   "nom": "citation en majuscules",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"LA GRILLE COMPTE HUIT CRITÈRES PRINCIPAUX\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "apostrophes typographiques dans la citation",
+   "passage": "Le guidage regroupe les moyens mis en œuvre pour conseiller, orienter et informer l'utilisateur pendant qu'il se sert du système. Il comprend quatre sous-critères. L'incitation indique à l'utilisateur ce qu'il peut faire et où il se trouve, par exemple avec le libellé d'un champ ou le format attendu d'une date. Le groupement et la distinction entre items organisent visuellement les éléments, par leur emplacement ou par leur format. Le feedback immédiat répond sans délai à chaque action de l'utilisateur. La lisibilité concerne les caractéristiques d'affichage qui facilitent la lecture, comme la taille des caractères ou le contraste entre le texte et le fond.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Ce qu'il peut faire\", \"Sa couleur\", \"Son âge\", \"Sa langue\"], \"bonne_reponse\": 0, \"citation\": \"L’incitation indique à l’utilisateur ce qu’il peut faire\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "espaces insécables et ponctuation finale",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"la grille compte huit critères principaux ;!\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "guillemets autour de la citation",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"« La grille compte huit critères principaux »\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "citation de 19 caractères",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte hu\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": false,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "citation de 20 caractères",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte hui\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "citation qui déborde du passage",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux et neuf secondaires\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": false,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "nombre en lettres dans la réponse, en chiffres dans la citation",
+   "passage": "Il y a 18 critères élémentaires dans la grille complète.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"huit\", \"seize\", \"dix-huit\", \"vingt\"], \"bonne_reponse\": 2, \"citation\": \"Il y a 18 critères élémentaires dans la grille\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "dix-huit ne doit pas devenir 10-8",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"8\", \"10\", \"18\", \"20\"], \"bonne_reponse\": 1, \"citation\": \"pour un total de dix-huit critères élémentaires\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "mot composé avec un nombre",
+   "passage": "Le sous-critère six-bis concerne la lisibilité des écrans.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"six\", \"sept\", \"huit\", \"neuf\"], \"bonne_reponse\": 0, \"citation\": \"Le sous-critère six-bis concerne la lisibilité\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "accents et accords",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Critère élémentaire\", \"Critères élémentaires réunis\", \"Sous-domaine\", \"Famille\"], \"bonne_reponse\": 1, \"citation\": \"pour un total de dix-huit critères élémentaires\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "mots vides seulement dans la réponse",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"les des une\", \"par pour\", \"dans sur\", \"avec aux\"], \"bonne_reponse\": 0, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "réponse nettement plus longue",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six\", \"Huit critères principaux répartis en plusieurs familles distinctes\", \"Dix\", \"Douze\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "réponse plus longue mais de moins de 15 caractères",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six\", \"Huit grands\", \"Dix\", \"Douze\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "emoji, symbole et insécable dans le passage",
+   "passage": "⚠️ Le Bactrim® n’est PAS « anodin » : 1 prise/jour 💡 dix-sept jours au total.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de jours ?\", \"choix\": [\"7 jours\", \"10 jours\", \"17 jours\", \"21 jours\"], \"bonne_reponse\": 2, \"citation\": \"1 prise/jour 💡 dix-sept jours au total\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "citation avec emoji juste au seuil",
+   "passage": "⚠️ Le Bactrim® n’est PAS « anodin » : 1 prise/jour 💡 dix-sept jours au total.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de prises ?\", \"choix\": [\"1 prise\", \"2 prises\", \"3 prises\", \"4 prises\"], \"bonne_reponse\": 0, \"citation\": \"💡 dix-sept jours au tot\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "position 4",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 4, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "position négative",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": -1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "position en texte",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": \"1\", \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "position booléenne",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": true, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "position nulle",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": null, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "trois propositions",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"a\", \"b\", \"c\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "cinq propositions",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"a\", \"b\", \"c\", \"d\", \"e\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "proposition vide",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six\", \"  \", \"Dix\", \"Douze\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "proposition non textuelle",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six\", 8, \"Dix\", \"Douze\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "propositions identiques à la casse et aux guillemets près",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"« Huit »\", \"huit\", \"Dix\", \"Douze\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "énoncé vide",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"   \", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "énoncé absent",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": true,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "citation absente",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": false,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "citation nombre",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 7, \"citation\": 42}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": false,
+     "citation_fidele": false,
+     "reponse_appuyee": false,
+     "sans_indice_longueur": false,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "doublon reformulé",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}, {\"question\": \"Combien de critères principaux la grille compte-t-elle ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    },
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": false
+    }
+   ]
+  },
+  {
+   "nom": "questions distinctes",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}, {\"question\": \"À quoi sert l'inspection ergonomique ?\", \"choix\": [\"À repérer tôt les défauts\", \"À vendre\", \"À coder\", \"À tester le réseau\"], \"bonne_reponse\": 0, \"citation\": \"en repérant tôt les défauts les plus courants\"}]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    },
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "élément non objet dans la liste",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}, \"texte\", 3, null, [1]]}",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "liste nue sans objet englobant",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "[{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "bloc de code sans langage",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "```\n{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}\n```",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "texte avant et après le JSON",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "Bien sûr ! {\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]} Bonne révision.",
+   "echec": null,
+   "questions": [
+    {
+     "format_valide": true,
+     "citation_fidele": true,
+     "reponse_appuyee": true,
+     "sans_indice_longueur": true,
+     "sans_doublon": true
+    }
+   ]
+  },
+  {
+   "nom": "JSON tronqué",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principau",
+   "echec": "JSON illisible",
+   "questions": []
+  },
+  {
+   "nom": "réponse vide",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "   \n ",
+   "echec": "réponse vide",
+   "questions": []
+  },
+  {
+   "nom": "objet sans questions",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"items\": []}",
+   "echec": "pas de liste de questions",
+   "questions": []
+  },
+  {
+   "nom": "questions qui n'est pas une liste",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "{\"questions\": {\"a\": 1}}",
+   "echec": "pas de liste de questions",
+   "questions": []
+  },
+  {
+   "nom": "accolades dans le texte autour",
+   "passage": "Les critères ergonomiques ont été proposés par Christian Bastien et Dominique Scapin dans un rapport technique de l'INRIA publié en 1993. Ils servent à concevoir et à évaluer des interfaces entre une personne et un logiciel. La grille compte huit critères principaux, dont certains se divisent en sous-critères, pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique : un évaluateur parcourt l'interface et relève les écarts par rapport à chaque critère. Cette inspection ne remplace pas les tests avec de vrais utilisateurs, elle les complète en repérant tôt les défauts les plus courants.",
+   "brut": "Voici {un exemple} : {\"questions\": [{\"question\": \"Combien de critères principaux compte la grille ?\", \"choix\": [\"Six critères\", \"Huit critères\", \"Dix critères\", \"Douze critères\"], \"bonne_reponse\": 1, \"citation\": \"La grille compte huit critères principaux\"}]}",
+   "echec": "JSON illisible",
+   "questions": []
+  }
+ ]
+}
