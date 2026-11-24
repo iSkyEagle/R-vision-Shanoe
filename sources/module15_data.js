@@ -1,5 +1,4 @@
 // MODULE 15 — LE SYSTÈME URINAIRE
-// DEUST Préparateur Technicien en Pharmacie — CFA AFICEPP Toulouse 2025-2026
 
 const MODULE_15 = {
   id: "module15",

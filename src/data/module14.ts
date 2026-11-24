@@ -1,9 +1,11 @@
 // ============================================================
 // MODULE 14 — L'APPAREIL RESPIRATOIRE
-// Format identique au cours de pharmacologie anticancéreuse
+// Texte du cours en Markdown simple, converti en HTML à l'affichage (voir lib/markdown.ts).
 // ============================================================
 
-const MODULE_14 = {
+import type { ModuleSource } from '../types';
+
+export const MODULE_14: ModuleSource = {
   id: "module14",
   title: "Module 14 — L'Appareil Respiratoire",
   description: "Anatomie, physiologie, pathologies respiratoires et pharmacologie associée (bronchodilatateurs, corticoïdes, antitussifs, antituberculeux, antihistaminiques)",
