@@ -67,6 +67,17 @@ describe('Mistral', () => {
     expect(erreur.message).not.toContain(CLE);
   });
 
+  it('garde l’explication de Mistral pour le journal, sans jamais la clé', async () => {
+    const refus = fauxFetch(json({ message: 'Unauthorized', request_id: 'abc' }, 401));
+    expect((await erreurDe(creerMistral({ cle: CLE, fetch: refus.f }).generer(REQUETE))).message).toBe('mistral : requête refusée (401) : Unauthorized');
+    const modele = fauxFetch(json({ object: 'error', message: 'Invalid model: mistral-inconnu', type: 'invalid_model' }, 400));
+    expect((await erreurDe(creerMistral({ cle: CLE, fetch: modele.f }).generer(REQUETE))).message).toContain('Invalid model: mistral-inconnu');
+    const echo = fauxFetch(json({ detail: [{ msg: `clé ${CLE} refusée` }] }, 422));
+    const erreur = await erreurDe(creerMistral({ cle: CLE, fetch: echo.f }).generer(REQUETE));
+    expect(erreur.message).toContain('[clé masquée]');
+    expect(erreur.message).not.toContain(CLE);
+  });
+
   it('lit l’attente conseillée d’une limite atteinte', async () => {
     const { f } = fauxFetch(json({}, 429, { 'Retry-After': '2' }));
     expect((await erreurDe(creerMistral({ cle: CLE, fetch: f }).generer(REQUETE))).reessayerApresMs).toBe(2000);
@@ -142,9 +153,11 @@ describe('Gemini', () => {
     expect(erreur.message).toContain('MAX_TOKENS');
   });
 
-  it('classe une clé refusée comme un refus', async () => {
-    const { f } = fauxFetch(json({ error: { code: 403, status: 'PERMISSION_DENIED' } }, 403));
-    expect((await erreurDe(creerGemini({ cle: CLE, fetch: f }).generer(REQUETE))).type).toBe('refus');
+  it('classe une clé refusée comme un refus, avec l’explication de Google', async () => {
+    const { f } = fauxFetch(json({ error: { code: 403, message: 'API key not valid.', status: 'PERMISSION_DENIED' } }, 403));
+    const erreur = await erreurDe(creerGemini({ cle: CLE, fetch: f }).generer(REQUETE));
+    expect(erreur.type).toBe('refus');
+    expect(erreur.message).toBe('gemini : requête refusée (403) : API key not valid.');
   });
 });
 

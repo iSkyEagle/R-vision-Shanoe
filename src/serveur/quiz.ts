@@ -181,7 +181,8 @@ export function creerGestionnaire(options: OptionsGestionnaire): (requete: Reque
       fournisseur: resultat.ok ? resultat.fournisseur : undefined,
       acceptees: resultat.ok ? resultat.acceptees.length : undefined,
       rejetees: resultat.ok ? resultat.rejetees.length : undefined,
-      tentatives: resultat.tentatives.map(({ fournisseur, issue, dureeMs }) => ({ fournisseur, issue, dureeMs })),
+      // detail : code HTTP et explication du fournisseur en cas d'échec (jamais la clé, masquée).
+      tentatives: resultat.tentatives.map(({ fournisseur, issue, dureeMs, detail }) => ({ fournisseur, issue, dureeMs, detail })),
       dureeMs: maintenant() - t,
     });
 

@@ -44,7 +44,7 @@ export function creerMistral(options: { cle: string; modele?: string; fetch?: Fe
             response_format: { type: 'json_object' },
           }),
         },
-        { delaiMs: options.delaiMs ?? 20_000, signal: requete.signal },
+        { delaiMs: options.delaiMs ?? 20_000, signal: requete.signal, secrets: [options.cle] },
       );
       const reponse = corps as ReponseMistral;
       const texte = texteDuMessage(reponse?.choices?.[0]?.message?.content);

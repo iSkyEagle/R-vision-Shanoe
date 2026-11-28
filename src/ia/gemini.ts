@@ -46,7 +46,7 @@ export function creerGemini(options: { cle: string; modele?: string; fetch?: Fet
             },
           }),
         },
-        { delaiMs: options.delaiMs ?? 20_000, signal: requete.signal, attenteDansErreur: attenteGemini },
+        { delaiMs: options.delaiMs ?? 20_000, signal: requete.signal, attenteDansErreur: attenteGemini, secrets: [options.cle] },
       );
       const reponse = corps as ReponseGemini;
       if (reponse?.promptFeedback?.blockReason) {

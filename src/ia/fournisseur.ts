@@ -53,11 +53,25 @@ export class ErreurFournisseur extends Error {
 
 export type Fetch = typeof fetch;
 
-/** Classe une réponse HTTP en échec selon son code. */
-export function erreurDepuisStatut(fournisseur: string, statut: number, reessayerApresMs?: number): ErreurFournisseur {
-  if (statut === 429) return new ErreurFournisseur('limite', fournisseur, `${fournisseur} : trop de requêtes (429)`, { statut, reessayerApresMs });
-  if (statut >= 500) return new ErreurFournisseur('indisponible', fournisseur, `${fournisseur} : erreur du service (${statut})`, { statut });
-  return new ErreurFournisseur('refus', fournisseur, `${fournisseur} : requête refusée (${statut})`, { statut });
+/**
+ * Classe une réponse HTTP en échec selon son code. detail : explication renvoyée par le
+ * fournisseur (« Unauthorized », « Invalid model »…), gardée pour le journal du serveur.
+ */
+export function erreurDepuisStatut(fournisseur: string, statut: number, reessayerApresMs?: number, detail?: string): ErreurFournisseur {
+  const suite = detail ? ` : ${detail}` : '';
+  if (statut === 429) return new ErreurFournisseur('limite', fournisseur, `${fournisseur} : trop de requêtes (429)${suite}`, { statut, reessayerApresMs });
+  if (statut >= 500) return new ErreurFournisseur('indisponible', fournisseur, `${fournisseur} : erreur du service (${statut})${suite}`, { statut });
+  return new ErreurFournisseur('refus', fournisseur, `${fournisseur} : requête refusée (${statut})${suite}`, { statut });
+}
+
+/** Explication contenue dans le corps d'une réponse d'erreur, sous les formes usuelles des API. */
+export function messageDErreur(corps: unknown, secrets: string[] = []): string | undefined {
+  const c = corps as { error?: { message?: unknown }; message?: unknown; detail?: unknown } | null;
+  const brut = c?.error?.message ?? c?.message ?? c?.detail;
+  if (brut === undefined || brut === null) return undefined;
+  let texte = (typeof brut === 'string' ? brut : JSON.stringify(brut)).replace(/\s+/g, ' ').trim();
+  for (const secret of secrets) if (secret) texte = texte.split(secret).join('[clé masquée]');
+  return texte ? texte.slice(0, 300) : undefined;
 }
 
 /** Lit l'en-tête Retry-After, en secondes ou sous forme de date. */
@@ -80,6 +94,8 @@ export async function appelerJson(
     signal?: AbortSignal;
     /** Attente conseillée lue dans le corps d'une réponse d'erreur, quand l'en-tête Retry-After manque. */
     attenteDansErreur?: (corps: unknown) => number | undefined;
+    /** Valeurs à masquer si le fournisseur les répète dans un message d'erreur (la clé). */
+    secrets?: string[];
   },
 ): Promise<{ corps: unknown; reponse: Response }> {
   const controleur = new AbortController();
@@ -97,11 +113,10 @@ export async function appelerJson(
       throw new ErreurFournisseur('indisponible', fournisseur, `${fournisseur} : connexion impossible`);
     }
     if (!reponse.ok) {
+      const corpsErreur: unknown = await reponse.json().catch(() => null);
       let attente = lireRetryAfter(reponse.headers.get('retry-after'));
-      if (attente === undefined && options.attenteDansErreur) {
-        attente = options.attenteDansErreur(await reponse.json().catch(() => null));
-      }
-      throw erreurDepuisStatut(fournisseur, reponse.status, attente);
+      if (attente === undefined && options.attenteDansErreur) attente = options.attenteDansErreur(corpsErreur);
+      throw erreurDepuisStatut(fournisseur, reponse.status, attente, messageDErreur(corpsErreur, options.secrets));
     }
     let corps: unknown;
     try {

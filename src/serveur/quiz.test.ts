@@ -152,6 +152,20 @@ describe('POST /api/quiz', () => {
   });
 });
 
+describe('journal en cas de refus', () => {
+  it('donne le code et l’explication du fournisseur, pour comprendre sans rien afficher à l’utilisatrice', async () => {
+    const f = (async () =>
+      new Response(JSON.stringify({ message: 'Unauthorized', request_id: 'x' }), { status: 401, headers: { 'Content-Type': 'application/json' } })) as unknown as Fetch;
+    const journal: Record<string, unknown>[] = [];
+    const gerer = creerGestionnaire({ env: { MISTRAL_API_KEY: 'cle-secrete', FOURNISSEUR_SECOURS: 'aucun' }, fetch: f, cours: COURS_TEST, journal: (e) => journal.push(e) });
+    const reponse = await gerer(post({ coursId: 1, bloc: 0 }));
+    expect(reponse.status).toBe(503);
+    expect(await reponse.text()).not.toContain('Unauthorized');
+    expect(journal[0]).toMatchObject({ issue: 'refus', tentatives: [{ fournisseur: 'mistral', issue: 'refus', detail: 'mistral : requête refusée (401) : Unauthorized' }] });
+    expect(JSON.stringify(journal)).not.toContain('cle-secrete');
+  });
+});
+
 describe('origines', () => {
   const autorise = 'https://iskyeagle.github.io';
 
