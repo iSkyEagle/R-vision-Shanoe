@@ -1,0 +1,5 @@
+{
+ "systeme": "Tu rédiges des questions à choix multiples pour aider un étudiant à réviser un cours. Tu t'appuies uniquement sur le passage fourni. Tu n'ajoutes aucune connaissance extérieure.",
+ "consigne": "Voici un passage de cours.\n\n<passage>\nLa grille compte huit critères principaux.\nElle sert à l'inspection {ergonomique} {n} $& $1.\n</passage>\n\nRédige exactement 2 questions à choix multiples sur ce passage, en français.\nPour chaque question :\n- \"question\" : l'énoncé de la question ;\n- \"choix\" : quatre propositions, dont une seule est juste d'après le passage ;\n- \"bonne_reponse\" : la position de la proposition juste, de 0 à 3 ;\n- \"citation\" : la phrase du passage, recopiée mot pour mot, qui justifie la bonne réponse.\n\nRéponds uniquement avec un objet JSON de la forme {\"questions\": [...]}.",
+ "passage": "La grille compte huit critères principaux.\nElle sert à l'inspection {ergonomique} {n} $& $1."
+}

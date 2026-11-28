@@ -1,8 +1,8 @@
-import type { Cours, Flashcard, ModuleSource, Qcm } from '../types';
-import { encadreARetenir, markdownVersHtml } from '../lib/markdown';
-import { COURS_ANTICANCEREUX, FLASHCARDS_ANTICANCEREUX, QCM_ANTICANCEREUX } from './pharmacologie-anticancereuse';
-import { MODULE_14 } from './module14';
-import { COURS_MODULE_15, FLASHCARDS_MODULE_15, QCM_MODULE_15 } from './module15';
+import type { Cours, Flashcard, ModuleSource, Qcm } from '../types.js';
+import { encadreARetenir, markdownVersHtml } from '../lib/markdown.js';
+import { COURS_ANTICANCEREUX, FLASHCARDS_ANTICANCEREUX, QCM_ANTICANCEREUX } from './pharmacologie-anticancereuse.js';
+import { MODULE_14 } from './module14.js';
+import { COURS_MODULE_15, FLASHCARDS_MODULE_15, QCM_MODULE_15 } from './module15.js';
 
 interface Integration {
   coursId: number;

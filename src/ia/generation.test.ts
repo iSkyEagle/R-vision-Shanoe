@@ -1,0 +1,149 @@
+// @vitest-environment node
+import { ErreurFournisseur } from './fournisseur';
+import { genererQuiz, MESSAGES_ECHEC, type OptionsGeneration } from './generation';
+import { creerFournisseurSimule } from './simule';
+
+const PASSAGE =
+  'La grille compte huit critères principaux, dont certains se divisent en sous-critères, ' +
+  'pour un total de dix-huit critères élémentaires. Elle est surtout utilisée en inspection ergonomique.';
+
+const BONNE = {
+  question: 'Combien de critères principaux compte la grille ?',
+  choix: ['Six critères', 'Huit critères', 'Dix critères', 'Douze critères'],
+  bonne_reponse: 1,
+  citation: 'La grille compte huit critères principaux',
+};
+const INVENTEE = { ...BONNE, question: 'À quoi sert la grille ?', citation: 'Elle sert à noter les utilisateurs sur dix' };
+const reponse = (...questions: unknown[]) => JSON.stringify({ questions });
+
+const limite = (ms?: number) => new ErreurFournisseur('limite', 'mistral', 'trop de requêtes', { statut: 429, reessayerApresMs: ms });
+const refus = () => new ErreurFournisseur('refus', 'mistral', 'clé refusée', { statut: 401 });
+const panne = () => new ErreurFournisseur('indisponible', 'mistral', 'erreur 503', { statut: 503 });
+
+/** Horloge simulée : les attentes avancent le temps sans attendre réellement. */
+function horloge() {
+  let t = 0;
+  const attentes: number[] = [];
+  const options: Pick<OptionsGeneration, 'attendre' | 'maintenant'> = {
+    maintenant: () => t,
+    attendre: async (ms) => {
+      attentes.push(ms);
+      t += ms;
+    },
+  };
+  return { options, attentes };
+}
+
+describe('genererQuiz', () => {
+  it('ne garde que les questions qui passent le garde-fou et explique les rejets', async () => {
+    const mistral = creerFournisseurSimule([reponse(BONNE, INVENTEE)], { nom: 'mistral' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 2 }, { fournisseurs: [mistral] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.fournisseur).toBe('mistral');
+    expect(r.acceptees).toEqual([{ question: BONNE.question, choix: BONNE.choix, bonneReponse: 1, citation: BONNE.citation }]);
+    expect(r.rejetees).toEqual([
+      { question: INVENTEE.question, choix: INVENTEE.choix, citation: INVENTEE.citation, raisons: ['La citation ne figure pas mot pour mot dans le passage, ou elle est trop courte', 'La bonne réponse ne se retrouve pas dans la citation'] },
+    ]);
+    expect(r.tentatives.map((t) => t.issue)).toEqual(['reussite']);
+  });
+
+  it('envoie la consigne du banc avec le passage et le nombre demandé', async () => {
+    const mistral = creerFournisseurSimule([reponse(BONNE)]);
+    await genererQuiz({ passage: PASSAGE, nombre: 3, dejaPosees: ['Ancienne question ?'] }, { fournisseurs: [mistral] });
+    expect(mistral.appels[0].consigne).toContain(`<passage>\n${PASSAGE}\n</passage>`);
+    expect(mistral.appels[0].consigne).toContain('Rédige exactement 3 questions');
+    expect(mistral.appels[0].consigne).toContain('- Ancienne question ?');
+    expect(mistral.appels[0].systeme).toContain('uniquement sur le passage fourni');
+  });
+
+  it('rejette une question déjà posée', async () => {
+    const mistral = creerFournisseurSimule([reponse(BONNE)]);
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1, dejaPosees: ['Combien de critères principaux la grille compte-t-elle ?'] }, { fournisseurs: [mistral] });
+    expect(r.ok && r.acceptees).toEqual([]);
+    expect(r.ok && r.rejetees[0].raisons).toEqual(['La question est trop proche d’une question précédente']);
+  });
+
+  it('ne juge que le nombre de questions demandé', async () => {
+    const mistral = creerFournisseurSimule([reponse(BONNE, { ...BONNE, question: 'Autre énoncé sans rapport ?' })]);
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [mistral] });
+    expect(r.ok && r.acceptees.length + r.rejetees.length).toBe(1);
+  });
+
+  it('réessaie après une courte attente quand la limite de requêtes est atteinte', async () => {
+    const { options, attentes } = horloge();
+    const mistral = creerFournisseurSimule([limite(1200), reponse(BONNE)], { nom: 'mistral' });
+    const gemini = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [mistral, gemini], ...options });
+    expect(r.ok && r.fournisseur).toBe('mistral');
+    expect(attentes).toEqual([1200]);
+    expect(gemini.appels).toHaveLength(0);
+  });
+
+  it('bascule vers le secours quand l’attente conseillée est trop longue', async () => {
+    const { options, attentes } = horloge();
+    const mistral = creerFournisseurSimule([limite(60_000)], { nom: 'mistral' });
+    const gemini = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [mistral, gemini], ...options });
+    expect(r.ok && r.fournisseur).toBe('gemini');
+    expect(attentes).toEqual([]);
+    expect(r.tentatives.map((t) => `${t.fournisseur}:${t.issue}`)).toEqual(['mistral:limite', 'gemini:reussite']);
+  });
+
+  it('bascule sans réessayer quand la clé est refusée', async () => {
+    const { options } = horloge();
+    const mistral = creerFournisseurSimule([refus()], { nom: 'mistral' });
+    const gemini = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [mistral, gemini], ...options });
+    expect(mistral.appels).toHaveLength(1);
+    expect(r.ok && r.fournisseur).toBe('gemini');
+  });
+
+  it('réessaie une fois après une panne, puis bascule', async () => {
+    const { options, attentes } = horloge();
+    const mistral = creerFournisseurSimule([panne(), panne()], { nom: 'mistral' });
+    const gemini = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [mistral, gemini], ...options });
+    expect(mistral.appels).toHaveLength(2);
+    expect(attentes).toEqual([1000]);
+    expect(r.ok && r.fournisseur).toBe('gemini');
+  });
+
+  it('réessaie quand le modèle rend un JSON illisible', async () => {
+    const { options } = horloge();
+    const mistral = creerFournisseurSimule(['{"questions": [{"question": "coup', reponse(BONNE)], { nom: 'mistral' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [mistral], ...options });
+    expect(r.ok && r.tentatives.map((t) => t.issue)).toEqual(['reponse_illisible', 'reussite']);
+  });
+
+  it.each([
+    ['limite', [limite(60_000)], [limite(90_000)], 60_000],
+    ['refus', [refus()], [refus()], undefined],
+    ['indisponible', [panne()], [refus()], undefined],
+    ['reponse_illisible', ['pas du json'], ['toujours pas'], undefined],
+  ] as const)('renvoie « %s » quand tout échoue, sans jamais rester muet', async (code, etapesA, etapesB, attente) => {
+    const { options } = horloge();
+    const r = await genererQuiz(
+      { passage: PASSAGE, nombre: 1 },
+      { fournisseurs: [creerFournisseurSimule([...etapesA], { nom: 'mistral' }), creerFournisseurSimule([...etapesB], { nom: 'gemini' })], ...options },
+    );
+    expect(r).toMatchObject({ ok: false, erreur: code, reessayerDansMs: attente });
+    expect(MESSAGES_ECHEC[code]).toBeTruthy();
+  });
+
+  it('s’arrête quand le temps accordé est écoulé', async () => {
+    const { options } = horloge();
+    const lent = creerFournisseurSimule([panne()], { nom: 'mistral' });
+    const secours = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [lent, secours], budgetMs: 500, ...options });
+    expect(r.ok).toBe(true); // l'attente d'une seconde dépasserait le budget : bascule directe
+    expect(lent.appels).toHaveLength(1);
+  });
+
+  it('transforme une erreur imprévue en panne du fournisseur', async () => {
+    const { options } = horloge();
+    const bogue = creerFournisseurSimule([() => Promise.reject(new TypeError('bogue'))], { nom: 'mistral' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [bogue], ...options });
+    expect(r).toMatchObject({ ok: false, erreur: 'indisponible' });
+  });
+});

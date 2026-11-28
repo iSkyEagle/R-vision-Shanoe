@@ -1,0 +1,17 @@
+{
+  // Vérifie le code du serveur comme Node le chargera (modules ES, extensions .js obligatoires).
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "types": ["node"],
+    "outDir": ".serveur-compile"
+  },
+  "include": ["api/**/*.ts"]
+}

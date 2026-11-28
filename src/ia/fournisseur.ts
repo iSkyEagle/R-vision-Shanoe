@@ -1,0 +1,118 @@
+/**
+ * Interface commune aux fournisseurs de modèles. La génération et le serveur ne
+ * connaissent que cette interface : changer de fournisseur est un réglage, pas du code.
+ */
+
+export interface RequeteModele {
+  systeme: string;
+  consigne: string;
+  temperature: number;
+  maxJetons: number;
+  /** Interrompt l'appel (délai dépassé, requête abandonnée). */
+  signal?: AbortSignal;
+}
+
+export interface ReponseModele {
+  /** Texte brut du modèle, contrôlé ensuite par le garde-fou. */
+  texte: string;
+  modele: string;
+}
+
+export interface Fournisseur {
+  /** Identifiant du fournisseur : « mistral », « gemini », « simule »… */
+  nom: string;
+  modele: string;
+  generer(requete: RequeteModele): Promise<ReponseModele>;
+}
+
+/**
+ * - limite : trop de requêtes ou quota épuisé (429) ; un nouvel essai peut réussir plus tard ;
+ * - refus : clé absente ou invalide, offre suspendue, requête refusée (400, 401, 403, 404) ;
+ * - indisponible : panne du fournisseur ou du réseau (5xx, connexion impossible) ;
+ * - delai : pas de réponse dans le temps imparti ;
+ * - reponse_invalide : réponse reçue mais sans texte exploitable (contenu bloqué, format inattendu).
+ */
+export type TypeErreur = 'limite' | 'refus' | 'indisponible' | 'delai' | 'reponse_invalide';
+
+export class ErreurFournisseur extends Error {
+  readonly type: TypeErreur;
+  readonly fournisseur: string;
+  readonly statut?: number;
+  /** Attente conseillée par le fournisseur avant un nouvel essai, en millisecondes. */
+  readonly reessayerApresMs?: number;
+
+  constructor(type: TypeErreur, fournisseur: string, message: string, options: { statut?: number; reessayerApresMs?: number } = {}) {
+    super(message);
+    this.name = 'ErreurFournisseur';
+    this.type = type;
+    this.fournisseur = fournisseur;
+    this.statut = options.statut;
+    this.reessayerApresMs = options.reessayerApresMs;
+  }
+}
+
+export type Fetch = typeof fetch;
+
+/** Classe une réponse HTTP en échec selon son code. */
+export function erreurDepuisStatut(fournisseur: string, statut: number, reessayerApresMs?: number): ErreurFournisseur {
+  if (statut === 429) return new ErreurFournisseur('limite', fournisseur, `${fournisseur} : trop de requêtes (429)`, { statut, reessayerApresMs });
+  if (statut >= 500) return new ErreurFournisseur('indisponible', fournisseur, `${fournisseur} : erreur du service (${statut})`, { statut });
+  return new ErreurFournisseur('refus', fournisseur, `${fournisseur} : requête refusée (${statut})`, { statut });
+}
+
+/** Lit l'en-tête Retry-After, en secondes ou sous forme de date. */
+export function lireRetryAfter(valeur: string | null, maintenant = Date.now()): number | undefined {
+  if (!valeur) return undefined;
+  const secondes = Number(valeur);
+  if (Number.isFinite(secondes) && secondes >= 0) return Math.round(secondes * 1000);
+  const date = Date.parse(valeur);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - maintenant);
+}
+
+/** Appel HTTP commun : délai maximal, erreurs réseau et codes d'erreur traduits en ErreurFournisseur. */
+export async function appelerJson(
+  fournisseur: string,
+  f: Fetch,
+  url: string,
+  init: RequestInit,
+  options: {
+    delaiMs: number;
+    signal?: AbortSignal;
+    /** Attente conseillée lue dans le corps d'une réponse d'erreur, quand l'en-tête Retry-After manque. */
+    attenteDansErreur?: (corps: unknown) => number | undefined;
+  },
+): Promise<{ corps: unknown; reponse: Response }> {
+  const controleur = new AbortController();
+  const minuteur = setTimeout(() => controleur.abort(new Error('délai')), options.delaiMs);
+  const relayer = () => controleur.abort(options.signal?.reason);
+  options.signal?.addEventListener('abort', relayer, { once: true });
+  try {
+    let reponse: Response;
+    try {
+      reponse = await f(url, { ...init, signal: controleur.signal });
+    } catch {
+      if (controleur.signal.aborted) {
+        throw new ErreurFournisseur('delai', fournisseur, `${fournisseur} : pas de réponse en ${Math.round(options.delaiMs / 1000)} s`);
+      }
+      throw new ErreurFournisseur('indisponible', fournisseur, `${fournisseur} : connexion impossible`);
+    }
+    if (!reponse.ok) {
+      let attente = lireRetryAfter(reponse.headers.get('retry-after'));
+      if (attente === undefined && options.attenteDansErreur) {
+        attente = options.attenteDansErreur(await reponse.json().catch(() => null));
+      }
+      throw erreurDepuisStatut(fournisseur, reponse.status, attente);
+    }
+    let corps: unknown;
+    try {
+      corps = await reponse.json();
+    } catch {
+      if (controleur.signal.aborted) throw new ErreurFournisseur('delai', fournisseur, `${fournisseur} : réponse interrompue`);
+      throw new ErreurFournisseur('reponse_invalide', fournisseur, `${fournisseur} : réponse qui n'est pas du JSON`);
+    }
+    return { corps, reponse };
+  } finally {
+    clearTimeout(minuteur);
+    options.signal?.removeEventListener('abort', relayer);
+  }
+}

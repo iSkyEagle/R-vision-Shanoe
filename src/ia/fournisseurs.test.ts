@@ -1,0 +1,158 @@
+// @vitest-environment node
+import { ErreurFournisseur, lireRetryAfter, type Fetch, type RequeteModele } from './fournisseur';
+import { creerMistral, URL_MISTRAL } from './mistral';
+import { attenteGemini, creerGemini, urlGemini } from './gemini';
+
+const REQUETE: RequeteModele = { systeme: 'Système', consigne: 'Consigne', temperature: 0.7, maxJetons: 1500 };
+const CLE = 'cle-secrete-123';
+
+/** Faux fetch : enregistre l'appel et rend la réponse prévue. */
+function fauxFetch(reponse: Response | (() => Promise<Response>)) {
+  const appels: { url: string; init: RequestInit }[] = [];
+  const f = (async (url: string, init: RequestInit) => {
+    appels.push({ url, init });
+    return typeof reponse === 'function' ? reponse() : reponse.clone();
+  }) as unknown as Fetch;
+  return { f, appels };
+}
+
+const json = (corps: unknown, statut = 200, enTetes: Record<string, string> = {}) =>
+  new Response(JSON.stringify(corps), { status: statut, headers: { 'Content-Type': 'application/json', ...enTetes } });
+
+async function erreurDe(promesse: Promise<unknown>): Promise<ErreurFournisseur> {
+  try {
+    await promesse;
+  } catch (e) {
+    if (e instanceof ErreurFournisseur) return e;
+    throw e;
+  }
+  throw new Error('aucune erreur levée');
+}
+
+describe('Mistral', () => {
+  it('envoie la consigne en mode JSON avec la clé dans l’en-tête', async () => {
+    const { f, appels } = fauxFetch(json({ model: 'mistral-small-2603', choices: [{ message: { content: '{"questions": []}' } }] }));
+    const reponse = await creerMistral({ cle: CLE, fetch: f }).generer(REQUETE);
+    expect(reponse).toEqual({ texte: '{"questions": []}', modele: 'mistral-small-2603' });
+    expect(appels[0].url).toBe(URL_MISTRAL);
+    expect((appels[0].init.headers as Record<string, string>).Authorization).toBe(`Bearer ${CLE}`);
+    expect(JSON.parse(appels[0].init.body as string)).toEqual({
+      model: 'mistral-small-latest',
+      messages: [
+        { role: 'system', content: 'Système' },
+        { role: 'user', content: 'Consigne' },
+      ],
+      temperature: 0.7,
+      max_tokens: 1500,
+      response_format: { type: 'json_object' },
+    });
+  });
+
+  it('accepte un contenu découpé en morceaux de texte', async () => {
+    const { f } = fauxFetch(json({ choices: [{ message: { content: [{ type: 'text', text: '{"questions"' }, { type: 'text', text: ': []}' }] } }] }));
+    expect((await creerMistral({ cle: CLE, fetch: f }).generer(REQUETE)).texte).toBe('{"questions": []}');
+  });
+
+  it.each([
+    [429, 'limite'],
+    [401, 'refus'],
+    [403, 'refus'],
+    [400, 'refus'],
+    [500, 'indisponible'],
+    [503, 'indisponible'],
+  ] as const)('classe le code %i comme « %s »', async (statut, type) => {
+    const { f } = fauxFetch(json({ message: 'erreur' }, statut));
+    const erreur = await erreurDe(creerMistral({ cle: CLE, fetch: f }).generer(REQUETE));
+    expect(erreur).toMatchObject({ type, statut, fournisseur: 'mistral' });
+    expect(erreur.message).not.toContain(CLE);
+  });
+
+  it('lit l’attente conseillée d’une limite atteinte', async () => {
+    const { f } = fauxFetch(json({}, 429, { 'Retry-After': '2' }));
+    expect((await erreurDe(creerMistral({ cle: CLE, fetch: f }).generer(REQUETE))).reessayerApresMs).toBe(2000);
+  });
+
+  it('signale une réponse sans texte', async () => {
+    const { f } = fauxFetch(json({ choices: [{ message: { content: '  ' } }] }));
+    expect((await erreurDe(creerMistral({ cle: CLE, fetch: f }).generer(REQUETE))).type).toBe('reponse_invalide');
+  });
+
+  it('signale une réponse qui n’est pas du JSON', async () => {
+    const { f } = fauxFetch(new Response('<html>passerelle</html>', { status: 200 }));
+    expect((await erreurDe(creerMistral({ cle: CLE, fetch: f }).generer(REQUETE))).type).toBe('reponse_invalide');
+  });
+
+  it('signale une connexion impossible', async () => {
+    const f = (async () => {
+      throw new TypeError('fetch failed');
+    }) as unknown as Fetch;
+    expect((await erreurDe(creerMistral({ cle: CLE, fetch: f }).generer(REQUETE))).type).toBe('indisponible');
+  });
+
+  it('abandonne après le délai prévu', async () => {
+    const f = ((_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('abandon', 'AbortError'))))) as unknown as Fetch;
+    const erreur = await erreurDe(creerMistral({ cle: CLE, fetch: f, delaiMs: 20 }).generer(REQUETE));
+    expect(erreur.type).toBe('delai');
+  });
+
+  it('s’arrête si la requête est abandonnée', async () => {
+    const f = ((_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('abandon', 'AbortError'))))) as unknown as Fetch;
+    const controleur = new AbortController();
+    const promesse = creerMistral({ cle: CLE, fetch: f, delaiMs: 10_000 }).generer({ ...REQUETE, signal: controleur.signal });
+    controleur.abort();
+    expect((await erreurDe(promesse)).type).toBe('delai');
+  });
+});
+
+describe('Gemini', () => {
+  it('envoie la consigne avec réponse JSON et la clé dans un en-tête, pas dans l’adresse', async () => {
+    const { f, appels } = fauxFetch(json({ modelVersion: 'gemini-3.5-flash-lite-001', candidates: [{ content: { parts: [{ text: '{"questions": []}' }] } }] }));
+    const reponse = await creerGemini({ cle: CLE, fetch: f }).generer(REQUETE);
+    expect(reponse).toEqual({ texte: '{"questions": []}', modele: 'gemini-3.5-flash-lite-001' });
+    expect(appels[0].url).toBe(urlGemini('gemini-3.5-flash-lite'));
+    expect(appels[0].url).not.toContain(CLE);
+    expect((appels[0].init.headers as Record<string, string>)['x-goog-api-key']).toBe(CLE);
+    expect(JSON.parse(appels[0].init.body as string)).toEqual({
+      systemInstruction: { parts: [{ text: 'Système' }] },
+      contents: [{ role: 'user', parts: [{ text: 'Consigne' }] }],
+      generationConfig: { temperature: 0.7, maxOutputTokens: 1500, responseMimeType: 'application/json' },
+    });
+  });
+
+  it('ignore les « pensées » et assemble les morceaux de réponse', async () => {
+    const { f } = fauxFetch(json({ candidates: [{ content: { parts: [{ text: 'je réfléchis', thought: true }, { text: '{"questions"' }, { text: ': []}' }] } }] }));
+    expect((await creerGemini({ cle: CLE, fetch: f }).generer(REQUETE)).texte).toBe('{"questions": []}');
+  });
+
+  it('lit l’attente conseillée dans le corps d’une erreur 429', async () => {
+    const corps = { error: { code: 429, status: 'RESOURCE_EXHAUSTED', details: [{ '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay: '31s' }] } };
+    expect(attenteGemini(corps)).toBe(31_000);
+    const { f } = fauxFetch(json(corps, 429));
+    expect(await erreurDe(creerGemini({ cle: CLE, fetch: f }).generer(REQUETE))).toMatchObject({ type: 'limite', reessayerApresMs: 31_000 });
+  });
+
+  it('signale une consigne bloquée ou une réponse vide', async () => {
+    const bloquee = fauxFetch(json({ promptFeedback: { blockReason: 'SAFETY' } }));
+    expect((await erreurDe(creerGemini({ cle: CLE, fetch: bloquee.f }).generer(REQUETE))).message).toContain('SAFETY');
+    const vide = fauxFetch(json({ candidates: [{ content: { parts: [] }, finishReason: 'MAX_TOKENS' }] }));
+    const erreur = await erreurDe(creerGemini({ cle: CLE, fetch: vide.f }).generer(REQUETE));
+    expect(erreur).toMatchObject({ type: 'reponse_invalide' });
+    expect(erreur.message).toContain('MAX_TOKENS');
+  });
+
+  it('classe une clé refusée comme un refus', async () => {
+    const { f } = fauxFetch(json({ error: { code: 403, status: 'PERMISSION_DENIED' } }, 403));
+    expect((await erreurDe(creerGemini({ cle: CLE, fetch: f }).generer(REQUETE))).type).toBe('refus');
+  });
+});
+
+describe('lireRetryAfter', () => {
+  it('lit des secondes ou une date', () => {
+    expect(lireRetryAfter('1.5')).toBe(1500);
+    expect(lireRetryAfter(new Date(10_000).toUTCString(), 4_000)).toBe(6_000);
+    expect(lireRetryAfter(null)).toBeUndefined();
+    expect(lireRetryAfter('demain')).toBeUndefined();
+  });
+});

@@ -1,6 +1,6 @@
 // Cours de pharmacologie anticancéreuse (parties 1 à 5).
 // Le contenu des blocs est du HTML écrit à la main : il est affiché tel quel.
-import type { Cours, Flashcard, Qcm } from '../types';
+import type { Cours, Flashcard, Qcm } from '../types.js';
 
 export const COURS_ANTICANCEREUX: Cours[] = [
   {

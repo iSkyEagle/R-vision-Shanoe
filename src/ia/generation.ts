@@ -1,0 +1,144 @@
+import { controlerReponse, questionsAcceptees, raisonsDuRejet } from '../garde-fou/controles.js';
+import { CONSIGNE_SYSTEME, construireConsigne, REGLAGES } from './consigne.js';
+import { ErreurFournisseur, type Fournisseur, type TypeErreur } from './fournisseur.js';
+
+export interface DemandeQuiz {
+  /** Texte brut du passage : la seule source autorisée pour les questions. */
+  passage: string;
+  nombre: number;
+  /** Énoncés déjà proposés à l'utilisatrice pour ce passage. */
+  dejaPosees?: string[];
+}
+
+export interface QuestionAcceptee {
+  question: string;
+  choix: string[];
+  bonneReponse: number;
+  citation: string;
+}
+
+export interface QuestionRejetee {
+  question: string;
+  choix: string[];
+  citation: string;
+  raisons: string[];
+}
+
+export type IssueTentative = 'reussite' | TypeErreur | 'reponse_illisible';
+
+export interface Tentative {
+  fournisseur: string;
+  modele: string;
+  issue: IssueTentative;
+  dureeMs: number;
+  detail?: string;
+}
+
+export type CodeEchec = 'limite' | 'refus' | 'indisponible' | 'reponse_illisible';
+
+export type ResultatQuiz =
+  | {
+      ok: true;
+      fournisseur: string;
+      modele: string;
+      acceptees: QuestionAcceptee[];
+      rejetees: QuestionRejetee[];
+      tentatives: Tentative[];
+    }
+  | { ok: false; erreur: CodeEchec; reessayerDansMs?: number; tentatives: Tentative[] };
+
+export interface OptionsGeneration {
+  /** Fournisseur principal d'abord, puis secours éventuels. */
+  fournisseurs: Fournisseur[];
+  /** Au-delà de cette attente conseillée, on bascule vers le secours au lieu d'attendre. */
+  attenteMaxMs?: number;
+  /** Temps total accordé à la demande, nouvels essais et bascule compris. */
+  budgetMs?: number;
+  attendre?: (ms: number) => Promise<void>;
+  maintenant?: () => number;
+}
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Code d'échec global, à partir des tentatives qui ont toutes échoué. */
+function codeEchec(tentatives: Tentative[]): CodeEchec {
+  const issues = tentatives.map((t) => t.issue);
+  if (issues.length > 0 && issues.every((i) => i === 'limite')) return 'limite';
+  if (issues.length > 0 && issues.every((i) => i === 'refus')) return 'refus';
+  if (issues.length > 0 && issues.every((i) => i === 'reponse_illisible' || i === 'reponse_invalide')) return 'reponse_illisible';
+  return 'indisponible';
+}
+
+/**
+ * Demande des QCM aux fournisseurs, dans l'ordre, et applique le garde-fou.
+ *
+ * Pour chaque fournisseur, au plus deux essais :
+ * - trop de requêtes : nouvel essai après l'attente conseillée si elle est courte, sinon bascule ;
+ * - panne, délai dépassé, réponse inexploitable : un nouvel essai après une seconde ;
+ * - refus (clé invalide, offre suspendue) : bascule immédiate, un nouvel essai échouerait pareil.
+ * Seules les questions qui passent tous les contrôles sont acceptées ; les autres sont
+ * renvoyées avec la raison de leur rejet.
+ */
+export async function genererQuiz(demande: DemandeQuiz, options: OptionsGeneration): Promise<ResultatQuiz> {
+  const attenteMaxMs = options.attenteMaxMs ?? 3_000;
+  const attendre = options.attendre ?? pause;
+  const maintenant = options.maintenant ?? Date.now;
+  const fin = maintenant() + (options.budgetMs ?? 45_000);
+  const tentatives: Tentative[] = [];
+  const consigne = construireConsigne(demande.passage, demande.nombre, demande.dejaPosees);
+  let attenteConseillee: number | undefined;
+
+  for (const fournisseur of options.fournisseurs) {
+    for (let essai = 1; essai <= 2; essai++) {
+      if (maintenant() >= fin) return { ok: false, erreur: codeEchec(tentatives), reessayerDansMs: attenteConseillee, tentatives };
+      const debut = maintenant();
+      const noter = (issue: IssueTentative, detail?: string) =>
+        tentatives.push({ fournisseur: fournisseur.nom, modele: fournisseur.modele, issue, dureeMs: maintenant() - debut, detail });
+
+      let attenteAvantNouvelEssai: number | null = null;
+      try {
+        const reponse = await fournisseur.generer({ systeme: CONSIGNE_SYSTEME, consigne, ...REGLAGES });
+        const controle = controlerReponse(reponse.texte, demande.passage, { attendues: demande.nombre, precedentes: demande.dejaPosees });
+        if (controle.echec) {
+          noter('reponse_illisible', controle.echec);
+          attenteAvantNouvelEssai = 1_000;
+        } else {
+          noter('reussite');
+          return {
+            ok: true,
+            fournisseur: fournisseur.nom,
+            modele: reponse.modele,
+            acceptees: questionsAcceptees(controle).map(({ question, choix, bonneReponse, citation }) => ({ question, choix, bonneReponse, citation })),
+            rejetees: controle.questions
+              .filter((q) => !q.tousControles)
+              .map((q) => ({ question: q.question, choix: q.choix, citation: q.citation, raisons: raisonsDuRejet(q) })),
+            tentatives,
+          };
+        }
+      } catch (e) {
+        const erreur = e instanceof ErreurFournisseur ? e : new ErreurFournisseur('indisponible', fournisseur.nom, `${fournisseur.nom} : erreur inattendue`);
+        noter(erreur.type, erreur.message);
+        if (erreur.type === 'limite') {
+          const attente = erreur.reessayerApresMs ?? 1_000;
+          attenteConseillee = attenteConseillee === undefined ? attente : Math.min(attenteConseillee, attente);
+          attenteAvantNouvelEssai = attente <= attenteMaxMs ? attente : null;
+        } else if (erreur.type !== 'refus') {
+          attenteAvantNouvelEssai = 1_000;
+        }
+      }
+
+      if (essai === 2 || attenteAvantNouvelEssai === null) break;
+      if (maintenant() + attenteAvantNouvelEssai >= fin) break;
+      await attendre(attenteAvantNouvelEssai);
+    }
+  }
+  return { ok: false, erreur: codeEchec(tentatives), reessayerDansMs: attenteConseillee, tentatives };
+}
+
+/** Messages montrés à l'utilisatrice selon le code d'échec. Jamais d'écran vide. */
+export const MESSAGES_ECHEC: Record<CodeEchec, string> = {
+  limite: 'Le service de génération est très sollicité. Réessayez dans un moment.',
+  refus: 'La génération de questions est momentanément indisponible.',
+  indisponible: 'Le service de génération ne répond pas pour le moment.',
+  reponse_illisible: "Le modèle n'a pas rendu de questions exploitables. Réessayez.",
+};

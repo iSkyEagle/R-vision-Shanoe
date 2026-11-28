@@ -1,6 +1,6 @@
 // Module 15 — Le système urinaire, dans la version affichée par l'application.
 // Une autre version du module, plus complète et jamais branchée, est gardée dans sources/module15_data.js.
-import type { Cours, Flashcard, Qcm } from '../types';
+import type { Cours, Flashcard, Qcm } from '../types.js';
 
 export const COURS_MODULE_15: Cours[] = [
   {

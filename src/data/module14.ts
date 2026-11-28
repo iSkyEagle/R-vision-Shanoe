@@ -3,7 +3,7 @@
 // Texte du cours en Markdown simple, converti en HTML à l'affichage (voir lib/markdown.ts).
 // ============================================================
 
-import type { ModuleSource } from '../types';
+import type { ModuleSource } from '../types.js';
 
 export const MODULE_14: ModuleSource = {
   id: "module14",

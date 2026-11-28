@@ -11,6 +11,7 @@ npm install
 npm run dev        # serveur de développement
 npm test           # tests (Vitest et Testing Library)
 npm run build      # vérification des types puis site statique dans dist/
+npm run verifier:serveur  # serveur compilé et chargé par Node, sans réseau
 ```
 
 Chaque envoi sur GitHub lance les types, les tests et le build. Sur la branche par défaut du dépôt,
@@ -29,6 +30,36 @@ le site construit est publié sur GitHub Pages (réglage du dépôt : Settings �
   vérifié sur ses vraies sorties et sur 48 cas limites.
 - `sources/module15_data.js` : une version plus complète du module 15, jamais branchée.
   L'application affiche la version de `src/data/module15.ts`.
+
+## Quiz IA : le serveur
+
+Le navigateur n'appelle jamais un modèle directement et ne voit aucune clé. Il envoie à `/api/quiz`
+un numéro de cours et de bloc ; le serveur retrouve le texte du passage, demande des QCM au modèle
+avec la consigne du banc d'évaluation, applique le garde-fou et ne renvoie que les questions qui
+passent tous les contrôles (les autres sont renvoyées à part, avec la raison du rejet).
+
+- `src/ia/` : interface commune aux fournisseurs, clients Mistral et Gemini, fournisseur simulé pour
+  les tests, consigne, génération avec nouvel essai et bascule vers le fournisseur de secours.
+- `src/serveur/quiz.ts` : le serveur, au format standard Request → Response, indépendant de l'hébergeur.
+- `api/quiz.ts` : la fonction Vercel, qui ne fait qu'appeler le serveur.
+
+Le fournisseur se choisit par réglage, sans toucher au code : voir `.env.example`.
+Si Mistral refuse (limite de requêtes, offre suspendue), le serveur réessaie ou passe à Gemini ;
+si tout échoue, il renvoie un message clair, jamais une réponse vide.
+
+### Essayer en local avec une vraie clé
+
+1. Copier `.env.example` en `.env.local` et y mettre la clé (`.env.local` n'est jamais envoyé sur GitHub).
+2. `npm run dev` : le site et `/api/quiz` tournent sur l'ordinateur.
+3. Dans un autre terminal PowerShell :
+
+```powershell
+Invoke-RestMethod http://localhost:5173/api/quiz
+Invoke-RestMethod http://localhost:5173/api/quiz -Method Post -ContentType 'application/json' -Body '{"coursId": 6, "bloc": 0, "nombre": 3}'
+```
+
+La première commande indique les fournisseurs configurés, la seconde génère trois questions sur le
+premier bloc du module 14.
 
 ## Ajouter un module
 
