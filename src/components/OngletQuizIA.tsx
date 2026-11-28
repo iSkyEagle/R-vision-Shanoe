@@ -114,7 +114,7 @@ export function OngletQuizIA({ cours, demander = demanderQuizIA }: Props) {
       <>
         {intro}
         <div className="quiz-ia-attente" role="status">
-          Génération des questions… Cela prend quelques secondes.
+          Génération des questions… Cela peut prendre jusqu'à une trentaine de secondes.
         </div>
         <button type="button" className="btn btn-secondary" onClick={annuler}>
           Annuler

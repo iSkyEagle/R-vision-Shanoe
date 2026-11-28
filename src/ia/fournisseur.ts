@@ -53,6 +53,9 @@ export class ErreurFournisseur extends Error {
 
 export type Fetch = typeof fetch;
 
+/** Délai maximal d'un appel à un fournisseur. Le temps total d'une demande est borné à part (generation.ts). */
+export const DELAI_APPEL_MS = 40_000;
+
 /**
  * Classe une réponse HTTP en échec selon son code. detail : explication renvoyée par le
  * fournisseur (« Unauthorized », « Invalid model »…), gardée pour le journal du serveur.

@@ -1,4 +1,4 @@
-import { appelerJson, ErreurFournisseur, type Fetch, type Fournisseur } from './fournisseur.js';
+import { appelerJson, DELAI_APPEL_MS, ErreurFournisseur, type Fetch, type Fournisseur } from './fournisseur.js';
 
 export const URL_MISTRAL = 'https://api.mistral.ai/v1/chat/completions';
 export const MODELE_MISTRAL = 'mistral-small-latest';
@@ -44,7 +44,7 @@ export function creerMistral(options: { cle: string; modele?: string; fetch?: Fe
             response_format: { type: 'json_object' },
           }),
         },
-        { delaiMs: options.delaiMs ?? 20_000, signal: requete.signal, secrets: [options.cle] },
+        { delaiMs: options.delaiMs ?? DELAI_APPEL_MS, signal: requete.signal, secrets: [options.cle] },
       );
       const reponse = corps as ReponseMistral;
       const texte = texteDuMessage(reponse?.choices?.[0]?.message?.content);

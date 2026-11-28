@@ -1,4 +1,4 @@
-import { appelerJson, ErreurFournisseur, type Fetch, type Fournisseur } from './fournisseur.js';
+import { appelerJson, DELAI_APPEL_MS, ErreurFournisseur, type Fetch, type Fournisseur } from './fournisseur.js';
 
 // Modèle léger inscrit à l'offre gratuite de l'API Gemini (page des tarifs, novembre 2026).
 export const MODELE_GEMINI = 'gemini-3.1-flash-lite';
@@ -47,7 +47,7 @@ export function creerGemini(options: { cle: string; modele?: string; fetch?: Fet
             },
           }),
         },
-        { delaiMs: options.delaiMs ?? 20_000, signal: requete.signal, attenteDansErreur: attenteGemini, secrets: [options.cle] },
+        { delaiMs: options.delaiMs ?? DELAI_APPEL_MS, signal: requete.signal, attenteDansErreur: attenteGemini, secrets: [options.cle] },
       );
       const reponse = corps as ReponseGemini;
       if (reponse?.promptFeedback?.blockReason) {

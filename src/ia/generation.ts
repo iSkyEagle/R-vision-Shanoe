@@ -52,13 +52,19 @@ export interface OptionsGeneration {
   fournisseurs: Fournisseur[];
   /** Au-delà de cette attente conseillée, on bascule vers le secours au lieu d'attendre. */
   attenteMaxMs?: number;
-  /** Temps total accordé à la demande, nouvels essais et bascule compris. */
+  /** Temps total accordé à la demande, nouvels essais et bascule compris : aucun appel ne le dépasse. */
   budgetMs?: number;
   attendre?: (ms: number) => Promise<void>;
   maintenant?: () => number;
 }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Temps total accordé à une demande. Les modèles gratuits peuvent mettre une vingtaine de
+ * secondes à répondre (Gemini, premier essai réel : 19,9 s) ; le site attend 60 s au plus.
+ */
+export const BUDGET_MS = 55_000;
 
 /** Code d'échec global, à partir des tentatives qui ont toutes échoué. */
 function codeEchec(tentatives: Tentative[]): CodeEchec {
@@ -83,7 +89,7 @@ export async function genererQuiz(demande: DemandeQuiz, options: OptionsGenerati
   const attenteMaxMs = options.attenteMaxMs ?? 3_000;
   const attendre = options.attendre ?? pause;
   const maintenant = options.maintenant ?? Date.now;
-  const fin = maintenant() + (options.budgetMs ?? 45_000);
+  const fin = maintenant() + (options.budgetMs ?? BUDGET_MS);
   const tentatives: Tentative[] = [];
   const consigne = construireConsigne(demande.passage, demande.nombre, demande.dejaPosees);
   let attenteConseillee: number | undefined;
@@ -96,8 +102,11 @@ export async function genererQuiz(demande: DemandeQuiz, options: OptionsGenerati
         tentatives.push({ fournisseur: fournisseur.nom, modele: fournisseur.modele, issue, dureeMs: maintenant() - debut, detail });
 
       let attenteAvantNouvelEssai: number | null = null;
+      // L'appel est interrompu quand le temps total accordé est écoulé.
+      const arret = new AbortController();
+      const minuteur = setTimeout(() => arret.abort(), Math.max(0, fin - maintenant()));
       try {
-        const reponse = await fournisseur.generer({ systeme: CONSIGNE_SYSTEME, consigne, ...REGLAGES });
+        const reponse = await fournisseur.generer({ systeme: CONSIGNE_SYSTEME, consigne, ...REGLAGES, signal: arret.signal });
         const controle = controlerReponse(reponse.texte, demande.passage, { attendues: demande.nombre, precedentes: demande.dejaPosees });
         if (controle.echec) {
           noter('reponse_illisible', controle.echec);
@@ -125,6 +134,8 @@ export async function genererQuiz(demande: DemandeQuiz, options: OptionsGenerati
         } else if (erreur.type !== 'refus') {
           attenteAvantNouvelEssai = 1_000;
         }
+      } finally {
+        clearTimeout(minuteur);
       }
 
       if (essai === 2 || attenteAvantNouvelEssai === null) break;

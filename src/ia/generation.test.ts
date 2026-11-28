@@ -140,6 +140,20 @@ describe('genererQuiz', () => {
     expect(lent.appels).toHaveLength(1);
   });
 
+  it('interrompt un appel qui dépasse le temps total accordé, sans rester bloqué', async () => {
+    const lent = creerFournisseurSimule([
+      (requete) =>
+        new Promise<string>((_resolve, reject) =>
+          requete.signal?.addEventListener('abort', () => reject(new ErreurFournisseur('delai', 'gemini', 'gemini : interrompu'))),
+        ),
+    ], { nom: 'gemini' });
+    const debut = Date.now();
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [lent], budgetMs: 80 });
+    expect(r).toMatchObject({ ok: false, erreur: 'indisponible' });
+    expect(lent.appels[0].signal).toBeInstanceOf(AbortSignal);
+    expect(Date.now() - debut).toBeLessThan(2_000);
+  });
+
   it('transforme une erreur imprévue en panne du fournisseur', async () => {
     const { options } = horloge();
     const bogue = creerFournisseurSimule([() => Promise.reject(new TypeError('bogue'))], { nom: 'mistral' });
