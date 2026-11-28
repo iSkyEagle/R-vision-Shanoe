@@ -59,7 +59,20 @@ Invoke-RestMethod http://localhost:5173/api/quiz -Method Post -ContentType 'appl
 ```
 
 La première commande indique les fournisseurs configurés, la seconde génère trois questions sur le
-premier bloc du module 14.
+premier bloc du module 14. Dans le navigateur, l'onglet Quiz IA d'un cours fait la même chose :
+http://localhost:5173/#/cours/6/quiz
+
+Sans clé, `QUIZ_SIMULE=1` dans `.env.local` remplace le modèle par des questions fabriquées à partir
+du passage (dont une inventée, que le garde-fou écarte) : de quoi voir l'écran fonctionner.
+Ce réglage n'existe que pour le serveur local.
+
+### L'écran du Quiz IA
+
+L'utilisatrice choisit un passage et demande trois questions. Après chaque réponse, la phrase du
+cours qui la justifie s'affiche. Une nouvelle série rappelle au serveur les questions déjà posées pour
+éviter les redites. En cas d'échec (pas de réseau, service saturé, serveur absent), un message dit
+quoi faire, et les flashcards et les QCM restent utilisables. Le site construit ne contient aucune clé
+ni aucun appel direct à un modèle.
 
 ## Ajouter un module
 

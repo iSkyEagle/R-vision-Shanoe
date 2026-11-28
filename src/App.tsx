@@ -123,7 +123,7 @@ export function App({ donnees = { cours: COURS, flashcards: FLASHCARDS, qcms: QC
               <OngletFlashcards cartes={cartes} sauvegarde={sauvegarde} modifier={modifier} annoncer={annoncer} />
             )}
             {onglet === 'qcm' && <OngletQcm qcms={qcms} modifier={modifier} />}
-            {onglet === 'quiz' && <OngletQuizIA />}
+            {onglet === 'quiz' && <OngletQuizIA cours={cours} />}
           </div>
         </main>
       );

@@ -113,12 +113,29 @@ describe('page d’un cours', () => {
     expect(screen.getByRole('button', { name: '← Retour à la bibliothèque' })).toBeInTheDocument();
   });
 
-  it('annonce la refonte du Quiz IA sans demander de clé d’API', async () => {
+  it('propose le Quiz IA sur les passages du cours, sans demander de clé d’API', async () => {
     const user = ouvrirLeRein();
     await user.click(screen.getByRole('button', { name: 'Le rein' }));
     await user.click(screen.getByRole('tab', { name: '🤖 Quiz IA' }));
-    expect(screen.getByText('Quiz IA en cours de refonte')).toBeInTheDocument();
+    const choix = screen.getByLabelText('Passage du cours') as HTMLSelectElement;
+    expect([...choix.options].map((o) => o.textContent)).toEqual(['Filtration', 'Réabsorption']);
     expect(screen.queryByText(/clé/i)).not.toBeInTheDocument();
+  });
+
+  it('garde les autres onglets utilisables quand le serveur du Quiz IA est absent', async () => {
+    const fetchAvant = globalThis.fetch;
+    globalThis.fetch = vi.fn(async () => new Response('<!DOCTYPE html>', { status: 404 })) as unknown as typeof fetch;
+    try {
+      const user = ouvrirLeRein();
+      await user.click(screen.getByRole('button', { name: 'Le rein' }));
+      await user.click(screen.getByRole('tab', { name: '🤖 Quiz IA' }));
+      await user.click(screen.getByRole('button', { name: 'Générer 3 questions' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent("Le Quiz IA n'est pas disponible pour le moment.");
+      await user.click(screen.getByRole('tab', { name: '✅ QCM' }));
+      expect(screen.getByText('Question 1 / 2 — Score : 0')).toBeInTheDocument();
+    } finally {
+      globalThis.fetch = fetchAvant;
+    }
   });
 });
 

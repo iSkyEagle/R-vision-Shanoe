@@ -18,7 +18,9 @@ function serveurQuizLocal(): Plugin {
         try {
           if (!gerer) {
             const { creerGestionnaire } = await serveur.ssrLoadModule('/src/serveur/quiz.ts');
-            gerer = creerGestionnaire({ env }) as (requete: Request) => Promise<Response>;
+            // QUIZ_SIMULE=1 : questions fabriquées sans modèle, pour voir l'écran sans clé.
+            const demo = env.QUIZ_SIMULE === '1' ? [(await serveur.ssrLoadModule('/src/ia/simule.ts')).creerFournisseurDemo()] : undefined;
+            gerer = creerGestionnaire({ env, fournisseurs: demo }) as (requete: Request) => Promise<Response>;
           }
           const morceaux: Buffer[] = [];
           for await (const morceau of req) morceaux.push(morceau as Buffer);

@@ -124,3 +124,17 @@ button.block-header{width:100%;border:0;background:none;font-family:inherit;font
 .defilement-tableau{overflow-x:auto;-webkit-overflow-scrolling:touch}
 /* Après réponse, le texte des propositions restait gris clair (bouton désactivé) : difficile à lire. */
 .qcm-option.disabled{color:var(--tx)}
+/* ===== Quiz IA ===== */
+.quiz-ia-intro{color:var(--tl);font-size:.9rem;line-height:1.5;margin-bottom:16px}
+.quiz-ia-form{display:flex;flex-direction:column;gap:8px;background:var(--sf);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.quiz-ia-form label{font-weight:600}
+/* 16 px minimum : en dessous, Safari sur iPhone zoome à la sélection. */
+.quiz-ia-form select{font:inherit;font-size:1rem;padding:10px 12px;border:2px solid var(--bd);border-radius:var(--rs);background:var(--sf);color:var(--tx);width:100%;max-width:100%}
+.quiz-ia-form .btn{align-self:flex-start;margin-top:8px}
+.quiz-ia-attente{background:var(--pl);border-radius:var(--rs);padding:16px 20px;margin-bottom:12px}
+.quiz-ia-source{color:var(--tl);font-size:.8rem;margin-bottom:8px}
+.quiz-ia-citation{margin:12px 0 0;padding:12px 16px;background:var(--sf);border-left:4px solid var(--p);border-radius:0 var(--rs) var(--rs) 0;font-style:italic}
+.quiz-ia-citation-titre{display:block;font-style:normal;font-weight:600;font-size:.8rem;color:var(--pd);margin-bottom:4px}
+.quiz-ia-ecartees{color:var(--tl);font-size:.85rem;margin-bottom:8px}
+.quiz-ia-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+@media(max-width:768px){.quiz-ia-form .btn,.quiz-ia-actions .btn{width:100%;justify-content:center}}
