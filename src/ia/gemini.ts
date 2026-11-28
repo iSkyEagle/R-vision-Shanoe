@@ -6,6 +6,7 @@ export const urlGemini = (modele: string) => `https://generativelanguage.googlea
 
 interface ReponseGemini {
   modelVersion?: string;
+  usageMetadata?: { candidatesTokenCount?: unknown; thoughtsTokenCount?: unknown };
   candidates?: { content?: { parts?: { text?: unknown; thought?: unknown }[] }; finishReason?: string }[];
   promptFeedback?: { blockReason?: string };
 }
@@ -60,7 +61,16 @@ export function creerGemini(options: { cle: string; modele?: string; fetch?: Fet
         const raison = reponse?.candidates?.[0]?.finishReason;
         throw new ErreurFournisseur('reponse_invalide', 'gemini', `gemini : réponse sans texte${raison ? ` (${raison})` : ''}`);
       }
-      return { texte, modele: typeof reponse.modelVersion === 'string' ? reponse.modelVersion : modele };
+      const fin = reponse.candidates?.[0]?.finishReason;
+      const nombre = (v: unknown) => (typeof v === 'number' ? v : undefined);
+      return {
+        texte,
+        modele: typeof reponse.modelVersion === 'string' ? reponse.modelVersion : modele,
+        fin,
+        tronquee: fin === 'MAX_TOKENS',
+        jetonsSortie: nombre(reponse.usageMetadata?.candidatesTokenCount),
+        jetonsReflexion: nombre(reponse.usageMetadata?.thoughtsTokenCount),
+      };
     },
   };
 }

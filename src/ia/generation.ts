@@ -32,6 +32,9 @@ export interface Tentative {
   issue: IssueTentative;
   dureeMs: number;
   detail?: string;
+  /** Jetons produits, quand le fournisseur les indique : pour suivre la consommation. */
+  jetonsSortie?: number;
+  jetonsReflexion?: number;
 }
 
 export type CodeEchec = 'limite' | 'refus' | 'indisponible' | 'reponse_illisible';
@@ -101,8 +104,8 @@ export async function genererQuiz(demande: DemandeQuiz, options: OptionsGenerati
     for (let essai = 1; essai <= 2; essai++) {
       if (maintenant() >= fin) return { ok: false, erreur: codeEchec(tentatives), reessayerDansMs: attenteConseillee, tentatives };
       const debut = maintenant();
-      const noter = (issue: IssueTentative, detail?: string) =>
-        tentatives.push({ fournisseur: fournisseur.nom, modele: fournisseur.modele, issue, dureeMs: maintenant() - debut, detail });
+      const noter = (issue: IssueTentative, detail?: string, jetons: { jetonsSortie?: number; jetonsReflexion?: number } = {}) =>
+        tentatives.push({ fournisseur: fournisseur.nom, modele: fournisseur.modele, issue, dureeMs: maintenant() - debut, detail, ...jetons });
 
       let attenteAvantNouvelEssai: number | null = null;
       // L'appel est interrompu quand le temps total accordé est écoulé.
@@ -111,11 +114,15 @@ export async function genererQuiz(demande: DemandeQuiz, options: OptionsGenerati
       try {
         const reponse = await fournisseur.generer({ systeme: CONSIGNE_SYSTEME, consigne, ...REGLAGES, signal: arret.signal });
         const controle = controlerReponse(reponse.texte, demande.passage, { attendues: demande.nombre, precedentes: demande.dejaPosees });
+        const jetons = { jetonsSortie: reponse.jetonsSortie, jetonsReflexion: reponse.jetonsReflexion };
         if (controle.echec) {
-          noter('reponse_illisible', controle.echec);
-          attenteAvantNouvelEssai = 1_000;
+          // Ni le texte ni la citation dans le journal : seulement de quoi comprendre l'échec.
+          const precisions = [`${reponse.texte.length} caractères`, reponse.fin && `fin : ${reponse.fin}`].filter(Boolean).join(', ');
+          noter('reponse_illisible', `${controle.echec} (${precisions})`, jetons);
+          // Une réponse coupée par la limite de jetons le serait encore : on passe au suivant.
+          attenteAvantNouvelEssai = reponse.tronquee ? null : 1_000;
         } else {
-          noter('reussite');
+          noter('reussite', undefined, jetons);
           return {
             ok: true,
             fournisseur: fournisseur.nom,

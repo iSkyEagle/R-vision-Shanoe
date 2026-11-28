@@ -33,7 +33,7 @@ describe('Mistral', () => {
   it('envoie la consigne en mode JSON avec la clé dans l’en-tête', async () => {
     const { f, appels } = fauxFetch(json({ model: 'mistral-small-2603', choices: [{ message: { content: '{"questions": []}' } }] }));
     const reponse = await creerMistral({ cle: CLE, fetch: f }).generer(REQUETE);
-    expect(reponse).toEqual({ texte: '{"questions": []}', modele: 'mistral-small-2603' });
+    expect(reponse).toMatchObject({ texte: '{"questions": []}', modele: 'mistral-small-2603', tronquee: false });
     expect(appels[0].url).toBe(URL_MISTRAL);
     expect((appels[0].init.headers as Record<string, string>).Authorization).toBe(`Bearer ${CLE}`);
     expect(JSON.parse(appels[0].init.body as string)).toEqual({
@@ -46,6 +46,11 @@ describe('Mistral', () => {
       max_tokens: 1500,
       response_format: { type: 'json_object' },
     });
+  });
+
+  it('indique une réponse coupée et les jetons produits', async () => {
+    const { f } = fauxFetch(json({ choices: [{ message: { content: '{"questions": [' }, finish_reason: 'length' }], usage: { completion_tokens: 1500 } }));
+    expect(await creerMistral({ cle: CLE, fetch: f }).generer(REQUETE)).toMatchObject({ fin: 'length', tronquee: true, jetonsSortie: 1500 });
   });
 
   it('accepte un contenu découpé en morceaux de texte', async () => {
@@ -121,7 +126,7 @@ describe('Gemini', () => {
   it('envoie la consigne avec réponse JSON et la clé dans un en-tête, pas dans l’adresse', async () => {
     const { f, appels } = fauxFetch(json({ modelVersion: 'gemini-3.1-flash-lite-001', candidates: [{ content: { parts: [{ text: '{"questions": []}' }] } }] }));
     const reponse = await creerGemini({ cle: CLE, fetch: f }).generer(REQUETE);
-    expect(reponse).toEqual({ texte: '{"questions": []}', modele: 'gemini-3.1-flash-lite-001' });
+    expect(reponse).toMatchObject({ texte: '{"questions": []}', modele: 'gemini-3.1-flash-lite-001', tronquee: false });
     expect(appels[0].url).toBe(urlGemini('gemini-3.1-flash-lite'));
     expect(appels[0].url).not.toContain(CLE);
     expect((appels[0].init.headers as Record<string, string>)['x-goog-api-key']).toBe(CLE);
@@ -130,6 +135,16 @@ describe('Gemini', () => {
       contents: [{ role: 'user', parts: [{ text: 'Consigne' }] }],
       generationConfig: { temperature: 0.7, maxOutputTokens: 1500, responseMimeType: 'application/json' },
     });
+  });
+
+  it('indique une réponse coupée par la limite de jetons et compte la réflexion', async () => {
+    const { f } = fauxFetch(
+      json({
+        candidates: [{ content: { parts: [{ text: '{"questions": [{"question": "Coup' }] }, finishReason: 'MAX_TOKENS' }],
+        usageMetadata: { candidatesTokenCount: 120, thoughtsTokenCount: 1380 },
+      }),
+    );
+    expect(await creerGemini({ cle: CLE, fetch: f }).generer(REQUETE)).toMatchObject({ fin: 'MAX_TOKENS', tronquee: true, jetonsSortie: 120, jetonsReflexion: 1380 });
   });
 
   it('ignore les « pensées » et assemble les morceaux de réponse', async () => {

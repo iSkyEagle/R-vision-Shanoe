@@ -1,7 +1,14 @@
-import { ErreurFournisseur, type Fournisseur, type RequeteModele } from './fournisseur.js';
+import { ErreurFournisseur, type Fournisseur, type ReponseModele, type RequeteModele } from './fournisseur.js';
 
-/** Ce que fait le fournisseur simulé à un appel : répondre un texte, échouer, ou calculer sa réponse. */
-export type EtapeSimulee = string | ErreurFournisseur | ((requete: RequeteModele) => string | Promise<string>);
+/**
+ * Ce que fait le fournisseur simulé à un appel : répondre un texte, répondre avec des précisions
+ * (raison de fin, jetons), échouer, ou calculer sa réponse.
+ */
+export type EtapeSimulee =
+  | string
+  | Omit<ReponseModele, 'modele'>
+  | ErreurFournisseur
+  | ((requete: RequeteModele) => string | Promise<string>);
 
 /**
  * Fournisseur simulé, pour les tests et les essais sans réseau ni clé.
@@ -19,6 +26,7 @@ export function creerFournisseurSimule(etapes: EtapeSimulee[], options: { nom?: 
       const etape = etapes[Math.min(appels.length - 1, etapes.length - 1)];
       if (etape === undefined) throw new ErreurFournisseur('indisponible', nom, `${nom} : aucune réponse prévue`);
       if (etape instanceof ErreurFournisseur) throw etape;
+      if (typeof etape === 'object') return { ...etape, modele: fournisseur.modele };
       const texte = typeof etape === 'function' ? await etape(requete) : etape;
       return { texte, modele: fournisseur.modele };
     },

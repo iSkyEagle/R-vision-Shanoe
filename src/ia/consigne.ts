@@ -41,5 +41,7 @@ export function construireConsigne(passage: string, n: number, dejaPosees: strin
 /**
  * Réglages de génération. Le banc fixe la température à 0 pour comparer les modèles ;
  * ici, une température plus haute donne des questions différentes à chaque demande.
+ * maxJetons est un plafond, pas une dépense : chez Gemini, la « réflexion » du modèle
+ * est décomptée de cette même limite, et 1 500 jetons coupaient la réponse de Gemini 3.5 Flash.
  */
-export const REGLAGES = { temperature: 0.7, maxJetons: 1500 };
+export const REGLAGES = { temperature: 0.7, maxJetons: 8192 };

@@ -5,7 +5,8 @@ export const MODELE_MISTRAL = 'mistral-small-latest';
 
 interface ReponseMistral {
   model?: string;
-  choices?: { message?: { content?: unknown } }[];
+  choices?: { message?: { content?: unknown }; finish_reason?: string }[];
+  usage?: { completion_tokens?: unknown };
 }
 
 /** Contenu d'un message Mistral : une chaîne, ou une liste de morceaux de texte. */
@@ -49,7 +50,15 @@ export function creerMistral(options: { cle: string; modele?: string; fetch?: Fe
       const reponse = corps as ReponseMistral;
       const texte = texteDuMessage(reponse?.choices?.[0]?.message?.content);
       if (!texte || !texte.trim()) throw new ErreurFournisseur('reponse_invalide', 'mistral', 'mistral : réponse sans texte');
-      return { texte, modele: typeof reponse.model === 'string' ? reponse.model : modele };
+      const fin = reponse.choices?.[0]?.finish_reason;
+      const sortie = reponse.usage?.completion_tokens;
+      return {
+        texte,
+        modele: typeof reponse.model === 'string' ? reponse.model : modele,
+        fin,
+        tronquee: fin === 'length',
+        jetonsSortie: typeof sortie === 'number' ? sortie : undefined,
+      };
     },
   };
 }

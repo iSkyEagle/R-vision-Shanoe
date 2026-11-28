@@ -16,6 +16,13 @@ export interface ReponseModele {
   /** Texte brut du modèle, contrôlé ensuite par le garde-fou. */
   texte: string;
   modele: string;
+  /** Raison de fin de la réponse donnée par le fournisseur (STOP, MAX_TOKENS, length…). */
+  fin?: string;
+  /** La réponse a été coupée par la limite de jetons. */
+  tronquee?: boolean;
+  jetonsSortie?: number;
+  /** Jetons de « réflexion » du modèle, décomptés de la limite de sortie (Gemini). */
+  jetonsReflexion?: number;
 }
 
 export interface Fournisseur {

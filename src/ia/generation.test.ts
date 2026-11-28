@@ -119,6 +119,23 @@ describe('genererQuiz', () => {
     expect(r.ok).toBe(true);
   });
 
+  it('passe au suivant sans réessayer quand la réponse est coupée par la limite de jetons', async () => {
+    const { options, attentes } = horloge();
+    const coupee = { texte: '{"questions": [{"question": "Coup', fin: 'MAX_TOKENS', tronquee: true, jetonsReflexion: 1400 };
+    const principal = creerFournisseurSimule([coupee], { nom: 'gemini', modele: 'gemini-3.5-flash' });
+    const secours = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini', modele: 'gemini-3.1-flash-lite' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [principal, secours], ...options });
+    expect(principal.appels).toHaveLength(1);
+    expect(attentes).toEqual([]);
+    expect(r.ok && r.tentatives[0]).toMatchObject({ issue: 'reponse_illisible', detail: 'JSON illisible (33 caractères, fin : MAX_TOKENS)', jetonsReflexion: 1400 });
+  });
+
+  it('demande une limite de jetons assez haute pour la réflexion du modèle', async () => {
+    const simule = creerFournisseurSimule([reponse(BONNE)]);
+    await genererQuiz({ passage: PASSAGE, nombre: 3 }, { fournisseurs: [simule] });
+    expect(simule.appels[0].maxJetons).toBeGreaterThanOrEqual(8192);
+  });
+
   it('réessaie quand le modèle rend un JSON illisible', async () => {
     const { options } = horloge();
     const mistral = creerFournisseurSimule(['{"questions": [{"question": "coup', reponse(BONNE)], { nom: 'mistral' });
