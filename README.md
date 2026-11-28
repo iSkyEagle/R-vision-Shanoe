@@ -43,9 +43,14 @@ passent tous les contrôles (les autres sont renvoyées à part, avec la raison 
 - `src/serveur/quiz.ts` : le serveur, au format standard Request → Response, indépendant de l'hébergeur.
 - `api/quiz.ts` : la fonction Vercel, qui ne fait qu'appeler le serveur.
 
-Le fournisseur se choisit par réglage, sans toucher au code : voir `.env.example`.
-Si Mistral refuse (limite de requêtes, offre suspendue), le serveur réessaie ou passe à Gemini ;
-si tout échoue, il renvoie un message clair, jamais une réponse vide.
+Le fournisseur et le modèle se choisissent par réglage, sans toucher au code : voir `.env.example`.
+Si le premier refuse ou sature (limite de requêtes, offre suspendue, « high demand »), le serveur
+réessaie ou passe au secours, qui peut être un autre fournisseur ou un autre modèle du même
+fournisseur ; si tout échoue, il renvoie un message clair, jamais une réponse vide.
+
+Réglage actuel, sans frais : Gemini 3.1 Flash-Lite, puis Gemini 3.5 Flash en secours. Depuis
+novembre 2026, l'offre gratuite de Mistral n'inclut plus l'API ; Mistral reste disponible par
+simple réglage, avec des crédits prépayés.
 
 ### Essayer en local avec une vraie clé
 

@@ -213,6 +213,18 @@ describe('fournisseursDepuisEnv', () => {
     expect(fournisseursDepuisEnv({ ...cles, FOURNISSEUR: 'Gemini ', FOURNISSEUR_SECOURS: 'gemini' }).map((f) => f.nom)).toEqual(['gemini']);
   });
 
+  it('accepte un modèle par élément et plusieurs secours, sans doublon', () => {
+    const decrire = (env: Record<string, string>) => fournisseursDepuisEnv({ GEMINI_API_KEY: 'g', MISTRAL_API_KEY: 'm', ...env }).map((f) => `${f.nom}:${f.modele}`);
+    expect(decrire({ FOURNISSEUR: 'gemini', FOURNISSEUR_SECOURS: 'gemini:gemini-3.5-flash' })).toEqual(['gemini:gemini-3.1-flash-lite', 'gemini:gemini-3.5-flash']);
+    expect(decrire({ FOURNISSEUR: 'gemini', FOURNISSEUR_SECOURS: 'gemini:gemini-3.5-flash, mistral' })).toEqual([
+      'gemini:gemini-3.1-flash-lite',
+      'gemini:gemini-3.5-flash',
+      'mistral:mistral-small-latest',
+    ]);
+    expect(decrire({ FOURNISSEUR: 'gemini', FOURNISSEUR_SECOURS: 'gemini, gemini:gemini-3.1-flash-lite' })).toEqual(['gemini:gemini-3.1-flash-lite']);
+    expect(decrire({ FOURNISSEUR: 'gemini', GEMINI_MODELE: 'gemini-x', FOURNISSEUR_SECOURS: 'aucun' })).toEqual(['gemini:gemini-x']);
+  });
+
   it('ignore un fournisseur sans clé ou inconnu', () => {
     expect(fournisseursDepuisEnv({ GEMINI_API_KEY: 'g' }).map((f) => f.nom)).toEqual(['gemini']);
     expect(fournisseursDepuisEnv({ FOURNISSEUR: 'openai', MISTRAL_API_KEY: 'm' }).map((f) => f.nom)).toEqual([]);

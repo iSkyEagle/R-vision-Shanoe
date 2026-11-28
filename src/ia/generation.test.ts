@@ -99,14 +99,24 @@ describe('genererQuiz', () => {
     expect(r.ok && r.fournisseur).toBe('gemini');
   });
 
-  it('réessaie une fois après une panne, puis bascule', async () => {
+  it('bascule tout de suite vers le secours quand le modèle est saturé', async () => {
     const { options, attentes } = horloge();
-    const mistral = creerFournisseurSimule([panne(), panne()], { nom: 'mistral' });
-    const gemini = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini' });
-    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [mistral, gemini], ...options });
-    expect(mistral.appels).toHaveLength(2);
+    const sature = new ErreurFournisseur('indisponible', 'gemini', 'gemini : erreur du service (503) : high demand', { statut: 503 });
+    const principal = creerFournisseurSimule([sature], { nom: 'gemini', modele: 'gemini-3.1-flash-lite' });
+    const secours = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini', modele: 'gemini-3.5-flash' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [principal, secours], ...options });
+    expect(principal.appels).toHaveLength(1);
+    expect(attentes).toEqual([]);
+    expect(r.ok && r.tentatives.map((t) => `${t.modele}:${t.issue}`)).toEqual(['gemini-3.1-flash-lite:indisponible', 'gemini-3.5-flash:reussite']);
+  });
+
+  it('réessaie une fois le dernier fournisseur après une panne', async () => {
+    const { options, attentes } = horloge();
+    const seul = creerFournisseurSimule([panne(), reponse(BONNE)], { nom: 'gemini' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [seul], ...options });
+    expect(seul.appels).toHaveLength(2);
     expect(attentes).toEqual([1000]);
-    expect(r.ok && r.fournisseur).toBe('gemini');
+    expect(r.ok).toBe(true);
   });
 
   it('réessaie quand le modèle rend un JSON illisible', async () => {
@@ -133,10 +143,9 @@ describe('genererQuiz', () => {
 
   it('s’arrête quand le temps accordé est écoulé', async () => {
     const { options } = horloge();
-    const lent = creerFournisseurSimule([panne()], { nom: 'mistral' });
-    const secours = creerFournisseurSimule([reponse(BONNE)], { nom: 'gemini' });
-    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [lent, secours], budgetMs: 500, ...options });
-    expect(r.ok).toBe(true); // l'attente d'une seconde dépasserait le budget : bascule directe
+    const lent = creerFournisseurSimule([panne()], { nom: 'gemini' });
+    const r = await genererQuiz({ passage: PASSAGE, nombre: 1 }, { fournisseurs: [lent], budgetMs: 500, ...options });
+    expect(r).toMatchObject({ ok: false, erreur: 'indisponible' }); // l'attente d'une seconde dépasserait le budget
     expect(lent.appels).toHaveLength(1);
   });
 

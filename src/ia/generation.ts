@@ -80,7 +80,9 @@ function codeEchec(tentatives: Tentative[]): CodeEchec {
  *
  * Pour chaque fournisseur, au plus deux essais :
  * - trop de requêtes : nouvel essai après l'attente conseillée si elle est courte, sinon bascule ;
- * - panne, délai dépassé, réponse inexploitable : un nouvel essai après une seconde ;
+ * - panne, saturation, délai dépassé : bascule vers le secours ; le dernier de la liste a droit
+ *   à un nouvel essai après une seconde ;
+ * - JSON illisible : un nouvel essai après une seconde ;
  * - refus (clé invalide, offre suspendue) : bascule immédiate, un nouvel essai échouerait pareil.
  * Seules les questions qui passent tous les contrôles sont acceptées ; les autres sont
  * renvoyées avec la raison de leur rejet.
@@ -94,7 +96,8 @@ export async function genererQuiz(demande: DemandeQuiz, options: OptionsGenerati
   const consigne = construireConsigne(demande.passage, demande.nombre, demande.dejaPosees);
   let attenteConseillee: number | undefined;
 
-  for (const fournisseur of options.fournisseurs) {
+  for (const [rang, fournisseur] of options.fournisseurs.entries()) {
+    const dernier = rang === options.fournisseurs.length - 1;
     for (let essai = 1; essai <= 2; essai++) {
       if (maintenant() >= fin) return { ok: false, erreur: codeEchec(tentatives), reessayerDansMs: attenteConseillee, tentatives };
       const debut = maintenant();
@@ -131,7 +134,9 @@ export async function genererQuiz(demande: DemandeQuiz, options: OptionsGenerati
           const attente = erreur.reessayerApresMs ?? 1_000;
           attenteConseillee = attenteConseillee === undefined ? attente : Math.min(attenteConseillee, attente);
           attenteAvantNouvelEssai = attente <= attenteMaxMs ? attente : null;
-        } else if (erreur.type !== 'refus') {
+        } else if (erreur.type !== 'refus' && dernier) {
+          // Panne, saturation ou délai dépassé : un secours répond plus vite qu'un nouvel essai
+          // sur le même modèle. Le dernier fournisseur de la liste, lui, a droit à un nouvel essai.
           attenteAvantNouvelEssai = 1_000;
         }
       } finally {

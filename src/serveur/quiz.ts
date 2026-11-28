@@ -28,21 +28,27 @@ const LONGUEUR_MAX_ENONCE = 500;
 
 /**
  * Fournisseurs dans l'ordre d'essai, d'après les réglages :
- * FOURNISSEUR (défaut mistral), FOURNISSEUR_SECOURS (défaut gemini, « aucun » pour s'en passer),
- * MISTRAL_API_KEY, MISTRAL_MODELE, GEMINI_API_KEY, GEMINI_MODELE.
- * Un fournisseur sans clé est ignoré.
+ * - FOURNISSEUR (défaut mistral) puis FOURNISSEUR_SECOURS (défaut gemini, « aucun » pour s'en passer) ;
+ *   chacun peut être une liste séparée par des virgules, et chaque élément « nom » ou « nom:modèle »
+ *   (par exemple FOURNISSEUR_SECOURS=gemini:gemini-3.5-flash, pour basculer sur un autre modèle
+ *   quand le premier est saturé) ;
+ * - MISTRAL_API_KEY, MISTRAL_MODELE, GEMINI_API_KEY, GEMINI_MODELE : clés et modèles par défaut.
+ * Un fournisseur sans clé, ou inconnu, est ignoré.
  */
 export function fournisseursDepuisEnv(env: Environnement, f?: Fetch): Fournisseur[] {
-  const fabriques: Record<string, () => Fournisseur | null> = {
-    mistral: () => (env.MISTRAL_API_KEY ? creerMistral({ cle: env.MISTRAL_API_KEY, modele: env.MISTRAL_MODELE, fetch: f }) : null),
-    gemini: () => (env.GEMINI_API_KEY ? creerGemini({ cle: env.GEMINI_API_KEY, modele: env.GEMINI_MODELE, fetch: f }) : null),
+  const fabriques: Record<string, (modele?: string) => Fournisseur | null> = {
+    mistral: (modele) => (env.MISTRAL_API_KEY ? creerMistral({ cle: env.MISTRAL_API_KEY, modele: modele || env.MISTRAL_MODELE, fetch: f }) : null),
+    gemini: (modele) => (env.GEMINI_API_KEY ? creerGemini({ cle: env.GEMINI_API_KEY, modele: modele || env.GEMINI_MODELE, fetch: f }) : null),
   };
-  const noms = [env.FOURNISSEUR || 'mistral', env.FOURNISSEUR_SECOURS || 'gemini'].map((n) => n.trim().toLowerCase());
+  const elements = [env.FOURNISSEUR || 'mistral', env.FOURNISSEUR_SECOURS || 'gemini']
+    .flatMap((liste) => liste.split(','))
+    .map((e) => e.trim())
+    .filter(Boolean);
   const resultat: Fournisseur[] = [];
-  for (const nom of noms) {
-    if (resultat.some((r) => r.nom === nom)) continue;
-    const fournisseur = fabriques[nom]?.();
-    if (fournisseur) resultat.push(fournisseur);
+  for (const element of elements) {
+    const [nom, modele] = element.split(':').map((m) => m.trim());
+    const fournisseur = fabriques[nom.toLowerCase()]?.(modele);
+    if (fournisseur && !resultat.some((r) => r.nom === fournisseur.nom && r.modele === fournisseur.modele)) resultat.push(fournisseur);
   }
   return resultat;
 }
@@ -182,7 +188,7 @@ export function creerGestionnaire(options: OptionsGestionnaire): (requete: Reque
       acceptees: resultat.ok ? resultat.acceptees.length : undefined,
       rejetees: resultat.ok ? resultat.rejetees.length : undefined,
       // detail : code HTTP et explication du fournisseur en cas d'échec (jamais la clé, masquée).
-      tentatives: resultat.tentatives.map(({ fournisseur, issue, dureeMs, detail }) => ({ fournisseur, issue, dureeMs, detail })),
+      tentatives: resultat.tentatives.map(({ fournisseur, modele, issue, dureeMs, detail }) => ({ fournisseur, modele, issue, dureeMs, detail })),
       dureeMs: maintenant() - t,
     });
 
