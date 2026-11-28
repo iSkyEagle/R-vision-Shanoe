@@ -157,7 +157,7 @@ describe('journal en cas de refus', () => {
     const f = (async () =>
       new Response(JSON.stringify({ message: 'Unauthorized', request_id: 'x' }), { status: 401, headers: { 'Content-Type': 'application/json' } })) as unknown as Fetch;
     const journal: Record<string, unknown>[] = [];
-    const gerer = creerGestionnaire({ env: { MISTRAL_API_KEY: 'cle-secrete', FOURNISSEUR_SECOURS: 'aucun' }, fetch: f, cours: COURS_TEST, journal: (e) => journal.push(e) });
+    const gerer = creerGestionnaire({ env: { FOURNISSEUR: 'mistral', MISTRAL_API_KEY: 'cle-secrete', FOURNISSEUR_SECOURS: 'aucun' }, fetch: f, cours: COURS_TEST, journal: (e) => journal.push(e) });
     const reponse = await gerer(post({ coursId: 1, bloc: 0 }));
     expect(reponse.status).toBe(503);
     expect(await reponse.text()).not.toContain('Unauthorized');
@@ -197,7 +197,7 @@ describe('origines', () => {
 describe('GET /api/quiz', () => {
   it('indique l’état des réglages sans aucun secret', async () => {
     const f = (async () => new Response('{}')) as unknown as Fetch;
-    const gerer = creerGestionnaire({ env: { MISTRAL_API_KEY: 'cle-mistral', GEMINI_API_KEY: 'cle-gemini', GEMINI_MODELE: 'gemini-x' }, fetch: f });
+    const gerer = creerGestionnaire({ env: { FOURNISSEUR: 'mistral', MISTRAL_API_KEY: 'cle-mistral', GEMINI_API_KEY: 'cle-gemini', GEMINI_MODELE: 'gemini-x' }, fetch: f });
     const texte = await (await gerer(new Request(URL_API))).text();
     expect(JSON.parse(texte)).toEqual({ pret: true, fournisseurs: [{ nom: 'mistral', modele: 'mistral-small-latest' }, { nom: 'gemini', modele: 'gemini-x' }] });
     expect(texte).not.toContain('cle-');
@@ -206,7 +206,12 @@ describe('GET /api/quiz', () => {
 
 describe('fournisseursDepuisEnv', () => {
   it('suit les réglages : principal, secours, ou aucun', () => {
-    const cles = { MISTRAL_API_KEY: 'm', GEMINI_API_KEY: 'g' };
+    expect(fournisseursDepuisEnv({ ANTHROPIC_API_KEY: 'a', GEMINI_API_KEY: 'g' }).map((f) => `${f.nom}:${f.modele}`)).toEqual([
+      'claude:claude-haiku-5-5',
+      'gemini:gemini-3.1-flash-lite',
+    ]);
+    expect(fournisseursDepuisEnv({ ANTHROPIC_API_KEY: 'a', FOURNISSEUR: 'anthropic:claude-x' }).map((f) => `${f.nom}:${f.modele}`)).toEqual(['claude:claude-x']);
+    const cles = { MISTRAL_API_KEY: 'm', GEMINI_API_KEY: 'g', FOURNISSEUR: 'mistral' };
     expect(fournisseursDepuisEnv(cles).map((f) => f.nom)).toEqual(['mistral', 'gemini']);
     expect(fournisseursDepuisEnv({ ...cles, FOURNISSEUR: 'gemini', FOURNISSEUR_SECOURS: 'mistral' }).map((f) => f.nom)).toEqual(['gemini', 'mistral']);
     expect(fournisseursDepuisEnv({ ...cles, FOURNISSEUR_SECOURS: 'aucun' }).map((f) => f.nom)).toEqual(['mistral']);
@@ -227,6 +232,7 @@ describe('fournisseursDepuisEnv', () => {
 
   it('ignore un fournisseur sans clé ou inconnu', () => {
     expect(fournisseursDepuisEnv({ GEMINI_API_KEY: 'g' }).map((f) => f.nom)).toEqual(['gemini']);
+    expect(fournisseursDepuisEnv({ FOURNISSEUR: 'claude', MISTRAL_API_KEY: 'm', FOURNISSEUR_SECOURS: 'aucun' })).toEqual([]);
     expect(fournisseursDepuisEnv({ FOURNISSEUR: 'openai', MISTRAL_API_KEY: 'm' }).map((f) => f.nom)).toEqual([]);
     expect(fournisseursDepuisEnv({})).toEqual([]);
   });

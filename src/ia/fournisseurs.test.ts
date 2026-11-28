@@ -2,6 +2,7 @@
 import { ErreurFournisseur, lireRetryAfter, type Fetch, type RequeteModele } from './fournisseur';
 import { creerMistral, URL_MISTRAL } from './mistral';
 import { attenteGemini, creerGemini, urlGemini } from './gemini';
+import { creerClaude, URL_CLAUDE } from './claude';
 
 const REQUETE: RequeteModele = { systeme: 'Système', consigne: 'Consigne', temperature: 0.7, maxJetons: 1500 };
 const CLE = 'cle-secrete-123';
@@ -173,6 +174,50 @@ describe('Gemini', () => {
     const erreur = await erreurDe(creerGemini({ cle: CLE, fetch: f }).generer(REQUETE));
     expect(erreur.type).toBe('refus');
     expect(erreur.message).toBe('gemini : requête refusée (403) : API key not valid.');
+  });
+});
+
+describe('Claude', () => {
+  it('envoie la consigne à l’API Messages avec la clé et la version dans les en-têtes', async () => {
+    const { f, appels } = fauxFetch(
+      json({ model: 'claude-haiku-5-5', content: [{ type: 'text', text: '{"questions": []}' }], stop_reason: 'end_turn', usage: { output_tokens: 12 } }),
+    );
+    const reponse = await creerClaude({ cle: CLE, fetch: f }).generer(REQUETE);
+    expect(reponse).toMatchObject({ texte: '{"questions": []}', modele: 'claude-haiku-5-5', fin: 'end_turn', tronquee: false, jetonsSortie: 12 });
+    expect(appels[0].url).toBe(URL_CLAUDE);
+    const enTetes = appels[0].init.headers as Record<string, string>;
+    expect(enTetes['x-api-key']).toBe(CLE);
+    expect(enTetes['anthropic-version']).toBe('2023-06-01');
+    expect(JSON.parse(appels[0].init.body as string)).toEqual({
+      model: 'claude-haiku-5-5',
+      max_tokens: 1500,
+      temperature: 0.7,
+      system: 'Système',
+      messages: [{ role: 'user', content: 'Consigne' }],
+    });
+  });
+
+  it('assemble les blocs de texte et ignore les autres', async () => {
+    const { f } = fauxFetch(json({ content: [{ type: 'thinking', thinking: '…' }, { type: 'text', text: '```json\n{"questions"' }, { type: 'text', text: ': []}\n```' }] }));
+    expect((await creerClaude({ cle: CLE, fetch: f }).generer(REQUETE)).texte).toBe('```json\n{"questions": []}\n```');
+  });
+
+  it('signale une réponse coupée par la limite de jetons', async () => {
+    const { f } = fauxFetch(json({ content: [{ type: 'text', text: '{"questions": [' }], stop_reason: 'max_tokens' }));
+    expect(await creerClaude({ cle: CLE, fetch: f }).generer(REQUETE)).toMatchObject({ fin: 'max_tokens', tronquee: true });
+  });
+
+  it.each([
+    [401, { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }, 'refus', 'invalid x-api-key'],
+    [400, { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } }, 'refus', 'credit balance is too low'],
+    [429, { type: 'error', error: { type: 'rate_limit_error', message: 'Number of requests has exceeded your rate limit.' } }, 'limite', 'rate limit'],
+    [529, { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }, 'indisponible', 'Overloaded'],
+  ] as const)('classe le code %i et garde l’explication d’Anthropic', async (statut, corps, type, extrait) => {
+    const { f } = fauxFetch(json(corps, statut));
+    const erreur = await erreurDe(creerClaude({ cle: CLE, fetch: f }).generer(REQUETE));
+    expect(erreur.type).toBe(type);
+    expect(erreur.message).toContain(extrait);
+    expect(erreur.message).not.toContain(CLE);
   });
 });
 

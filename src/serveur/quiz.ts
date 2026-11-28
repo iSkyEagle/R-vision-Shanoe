@@ -12,6 +12,7 @@
  */
 import { COURS } from '../data/index.js';
 import type { Cours } from '../types.js';
+import { creerClaude } from '../ia/claude.js';
 import { creerGemini } from '../ia/gemini.js';
 import { creerMistral } from '../ia/mistral.js';
 import type { Fetch, Fournisseur } from '../ia/fournisseur.js';
@@ -28,19 +29,24 @@ const LONGUEUR_MAX_ENONCE = 500;
 
 /**
  * Fournisseurs dans l'ordre d'essai, d'après les réglages :
- * - FOURNISSEUR (défaut mistral) puis FOURNISSEUR_SECOURS (défaut gemini, « aucun » pour s'en passer) ;
+ * - FOURNISSEUR (défaut claude) puis FOURNISSEUR_SECOURS (défaut gemini, « aucun » pour s'en passer) ;
  *   chacun peut être une liste séparée par des virgules, et chaque élément « nom » ou « nom:modèle »
  *   (par exemple FOURNISSEUR_SECOURS=gemini:gemini-3.5-flash, pour basculer sur un autre modèle
  *   quand le premier est saturé) ;
- * - MISTRAL_API_KEY, MISTRAL_MODELE, GEMINI_API_KEY, GEMINI_MODELE : clés et modèles par défaut.
+ * - ANTHROPIC_API_KEY, ANTHROPIC_MODELE (Claude), GEMINI_API_KEY, GEMINI_MODELE,
+ *   MISTRAL_API_KEY, MISTRAL_MODELE : clés et modèles par défaut.
  * Un fournisseur sans clé, ou inconnu, est ignoré.
  */
 export function fournisseursDepuisEnv(env: Environnement, f?: Fetch): Fournisseur[] {
+  const claude = (modele?: string) =>
+    env.ANTHROPIC_API_KEY ? creerClaude({ cle: env.ANTHROPIC_API_KEY, modele: modele || env.ANTHROPIC_MODELE, fetch: f }) : null;
   const fabriques: Record<string, (modele?: string) => Fournisseur | null> = {
+    claude,
+    anthropic: claude,
     mistral: (modele) => (env.MISTRAL_API_KEY ? creerMistral({ cle: env.MISTRAL_API_KEY, modele: modele || env.MISTRAL_MODELE, fetch: f }) : null),
     gemini: (modele) => (env.GEMINI_API_KEY ? creerGemini({ cle: env.GEMINI_API_KEY, modele: modele || env.GEMINI_MODELE, fetch: f }) : null),
   };
-  const elements = [env.FOURNISSEUR || 'mistral', env.FOURNISSEUR_SECOURS || 'gemini']
+  const elements = [env.FOURNISSEUR || 'claude', env.FOURNISSEUR_SECOURS || 'gemini']
     .flatMap((liste) => liste.split(','))
     .map((e) => e.trim())
     .filter(Boolean);

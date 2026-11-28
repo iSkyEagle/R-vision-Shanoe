@@ -38,7 +38,7 @@ un numéro de cours et de bloc ; le serveur retrouve le texte du passage, demand
 avec la consigne du banc d'évaluation, applique le garde-fou et ne renvoie que les questions qui
 passent tous les contrôles (les autres sont renvoyées à part, avec la raison du rejet).
 
-- `src/ia/` : interface commune aux fournisseurs, clients Mistral et Gemini, fournisseur simulé pour
+- `src/ia/` : interface commune aux fournisseurs, clients Claude, Gemini et Mistral, fournisseur simulé pour
   les tests, consigne, génération avec nouvel essai et bascule vers le fournisseur de secours.
 - `src/serveur/quiz.ts` : le serveur, au format standard Request → Response, indépendant de l'hébergeur.
 - `api/quiz.ts` : la fonction Vercel, qui ne fait qu'appeler le serveur.
@@ -48,7 +48,8 @@ Si le premier refuse ou sature (limite de requêtes, offre suspendue, « high de
 réessaie ou passe au secours, qui peut être un autre fournisseur ou un autre modèle du même
 fournisseur ; si tout échoue, il renvoie un message clair, jamais une réponse vide.
 
-Réglage actuel, sans frais : Gemini 3.1 Flash-Lite, puis Gemini 3.5 Flash en secours. Depuis
+Réglage actuel : Claude Haiku 5.5 en principal (crédits API prépayés : de l'ordre de 0,50 $ pour
+1 000 générations), puis Gemini 3.1 Flash-Lite et Gemini 3.5 Flash, gratuits, en secours. Depuis
 novembre 2026, l'offre gratuite de Mistral n'inclut plus l'API ; Mistral reste disponible par
 simple réglage, avec des crédits prépayés.
 
