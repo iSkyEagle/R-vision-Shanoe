@@ -119,10 +119,10 @@ describe('Mistral', () => {
 
 describe('Gemini', () => {
   it('envoie la consigne avec réponse JSON et la clé dans un en-tête, pas dans l’adresse', async () => {
-    const { f, appels } = fauxFetch(json({ modelVersion: 'gemini-3.5-flash-lite-001', candidates: [{ content: { parts: [{ text: '{"questions": []}' }] } }] }));
+    const { f, appels } = fauxFetch(json({ modelVersion: 'gemini-3.1-flash-lite-001', candidates: [{ content: { parts: [{ text: '{"questions": []}' }] } }] }));
     const reponse = await creerGemini({ cle: CLE, fetch: f }).generer(REQUETE);
-    expect(reponse).toEqual({ texte: '{"questions": []}', modele: 'gemini-3.5-flash-lite-001' });
-    expect(appels[0].url).toBe(urlGemini('gemini-3.5-flash-lite'));
+    expect(reponse).toEqual({ texte: '{"questions": []}', modele: 'gemini-3.1-flash-lite-001' });
+    expect(appels[0].url).toBe(urlGemini('gemini-3.1-flash-lite'));
     expect(appels[0].url).not.toContain(CLE);
     expect((appels[0].init.headers as Record<string, string>)['x-goog-api-key']).toBe(CLE);
     expect(JSON.parse(appels[0].init.body as string)).toEqual({

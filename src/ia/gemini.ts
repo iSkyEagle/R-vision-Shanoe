@@ -1,6 +1,7 @@
 import { appelerJson, ErreurFournisseur, type Fetch, type Fournisseur } from './fournisseur.js';
 
-export const MODELE_GEMINI = 'gemini-3.5-flash-lite';
+// Modèle léger inscrit à l'offre gratuite de l'API Gemini (page des tarifs, novembre 2026).
+export const MODELE_GEMINI = 'gemini-3.1-flash-lite';
 export const urlGemini = (modele: string) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modele)}:generateContent`;
 
 interface ReponseGemini {
